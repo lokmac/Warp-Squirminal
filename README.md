@@ -130,7 +130,7 @@ rm ~/.local/bin/squirm*    # uninstall — nothing else was written
 
 ## Packages (in progress)
 
-`.deb`, `.rpm` and a Homebrew formula are being wired up in CI
+`.deb`, `.rpm`, Flatpak, Snap and a Homebrew formula are being wired up
 ([docs/PACKAGING.md](docs/PACKAGING.md)) but are **not published yet**.
 Until they appear on the [releases
 page](https://github.com/lokmac/Warp-Squirminal/releases), build from

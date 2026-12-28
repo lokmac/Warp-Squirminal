@@ -1,0 +1,51 @@
+name: squirm
+title: Warp Squirminal
+base: core24
+grade: devel
+summary: Local-AI terminal in the spirit of Warp
+description: |
+  Open-source, agent-developed terminal that routes all AI to your own
+  OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp, LM Studio, LiteLLM
+  and similar). No account, no telemetry, no vendor cloud. TLS 1.3 with
+  post-quantum hybrid key exchange. Every privilege escalation shows the
+  readable command and a justification before anything runs.
+version: "0.1.0~alpha.2"
+website: https://github.com/lokmac/Warp-Squirminal
+license: AGPL-3.0
+
+# Classic confinement is deliberate: a strictly confined terminal cannot
+# spawn host shells or see host files, which defeats its reason to exist
+# (same posture as other terminal snaps). The TUI works here too, but a
+# native install remains the recommended path for squirm-tui.
+confinement: classic
+
+apps:
+  squirm:
+    command: usr/bin/squirm
+    desktop: usr/share/applications/io.github.lokmac.Squirminal.desktop
+    common-id: io.github.lokmac.Squirminal
+  squirm-tui:
+    command: usr/bin/squirm-tui
+
+parts:
+  squirm:
+    plugin: nil
+    source: .
+    build-packages:
+      - cargo
+      - rustc
+      - cmake
+      - make
+      - gcc
+      - perl
+      - git
+    override-build: |
+      cargo build --release --locked -p squirm -p squirm-tui
+      install -Dm755 target/release/squirm "$CRAFT_PART_INSTALL/usr/bin/squirm"
+      install -Dm755 target/release/squirm-tui "$CRAFT_PART_INSTALL/usr/bin/squirm-tui"
+      install -Dm644 packaging/linux/io.github.lokmac.Squirminal.desktop \
+        "$CRAFT_PART_INSTALL/usr/share/applications/io.github.lokmac.Squirminal.desktop"
+      install -Dm644 packaging/linux/squirm.svg \
+        "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/io.github.lokmac.Squirminal.svg"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/squirm/LICENSE"
+      install -Dm644 NOTICE "$CRAFT_PART_INSTALL/usr/share/licenses/squirm/NOTICE"

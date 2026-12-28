@@ -6,8 +6,10 @@ All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
 * Docs: full build-from-source guide (prerequisites → download → build →
   run → PATH → endpoint config → uninstall) is now the install path;
-  packaging (`.deb`/`.rpm`/Homebrew) is in progress in CI and not yet
-  published (docs/PACKAGING.md).
+  packaging (`.deb`/`.rpm`/Flatpak/Snap/Homebrew) is in progress in CI and
+  not yet published (docs/PACKAGING.md). Flatpak manifest
+  (`io.github.lokmac.Squirminal`) and Snap recipe (core24, classic
+  confinement) added with the terminal-vs-sandbox posture documented.
 * CI: checkout/artifact actions v7 (repository uses the SHA-256 object
   format); macOS jobs best-effort under runner capacity issues; RPM job
   aligned with cargo-generate-rpm; alpha pre-releases publish source +

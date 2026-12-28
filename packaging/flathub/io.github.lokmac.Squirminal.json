@@ -1,0 +1,70 @@
+{
+    "app-id": "io.github.lokmac.Squirminal",
+    "runtime": "org.freedesktop.Platform",
+    "runtime-version": "24.08",
+    "sdk": "org.freedesktop.Sdk",
+    "sdk-extensions": [
+        "org.freedesktop.Sdk.Extension.rust-stable"
+    ],
+    "command": "squirm",
+    "x-notes": [
+        "STATUS: prepared, not published. Flathub submission requires",
+        "vendored cargo sources (flatpak-cargo-generator); until then,",
+        "build with: flatpak-builder --allow=network builddir this.json",
+        "Sandbox note: a terminal emulator that cannot see the host",
+        "filesystem or spawn host shells is decoration, so --filesystem=host",
+        "is intentional (same posture as other packaged terminals). The TUI",
+        "(squirm-tui) is deliberately NOT sandboxed — install it natively."
+    ],
+    "finish-args": [
+        "--share=network",
+        "--socket=wayland",
+        "--socket=fallback-x11",
+        "--device=dri",
+        "--filesystem=host",
+        "--talk-name=org.freedesktop.secrets",
+        "--talk-name=org.freedesktop.portal.Desktop"
+    ],
+    "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin"
+    },
+    "modules": [
+        {
+            "name": "cmake",
+            "buildsystem": "bootstrap",
+            "config-opts": ["--parallel"],
+            "cleanup": ["*"],
+            "sources": [
+                {
+                    "type": "archive",
+                    "url": "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6.tar.gz",
+                    "sha256": "653427f0f5014750aafff22727fb2aa60c6c732ca91808cfb78ce22ddd9e55f0"
+                }
+            ]
+        },
+        {
+            "name": "squirm",
+            "buildsystem": "simple",
+            "build-options": {
+                "env": {
+                    "CARGO_HOME": "/run/build/squirm/cargo"
+                }
+            },
+            "build-commands": [
+                "cargo build --release --locked -p squirm",
+                "install -Dm755 target/release/squirm /app/bin/squirm",
+                "install -Dm644 packaging/linux/io.github.lokmac.Squirminal.desktop /app/share/applications/io.github.lokmac.Squirminal.desktop",
+                "install -Dm644 packaging/linux/squirm.svg /app/share/icons/hicolor/scalable/apps/io.github.lokmac.Squirminal.svg",
+                "install -Dm644 LICENSE /app/share/licenses/squirm/LICENSE",
+                "install -Dm644 NOTICE /app/share/licenses/squirm/NOTICE"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/lokmac/Warp-Squirminal.git",
+                    "tag": "v0.1.0-alpha.2"
+                }
+            ]
+        }
+    ]
+}

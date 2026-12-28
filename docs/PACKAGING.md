@@ -13,6 +13,8 @@ parameterised at build time:
 |---|---|---|
 | `.deb` | `debian/` (debhelper) | `debian/changelog` — bump alongside Cargo (use `~alpha.N`, dpkg forbids a second `-`) |
 | `.rpm` | `packaging/rpm/squirm.spec` | passed via `--define pkg_version/pkg_release` from `scripts/build-packages.sh` |
+| Flatpak | `packaging/flathub/io.github.lokmac.Squirminal.json` | git tag pinned in the manifest |
+| Snap | `packaging/snap/snapcraft.yaml` | `version:` field — bump alongside Cargo |
 | Homebrew | `packaging/homebrew/squirm.rb` | tag URL + `sha256` (compute: `curl -sL <tarball-url> \| sha256sum`) |
 
 ## Building locally
@@ -22,8 +24,26 @@ parameterised at build time:
 ./scripts/build-packages.sh rpm    # Fedora/Nobara hosts (needs rpm-build)
 ```
 
-CI builds both on every push (deb on an Ubuntu runner, rpm inside a Fedora
-container) and attaches them to alpha pre-releases on tag.
+CI builds deb+rpm as development artifacts on every push (deb on an Ubuntu
+runner, rpm inside a Fedora container). They are attached to alpha
+pre-releases only when present; releases never block on packaging.
+
+## Flatpak & Snap (prepared, not published)
+
+* Flatpak: `packaging/flathub/io.github.lokmac.Squirminal.json` —
+  freedesktop 24.08 runtime + rust-stable SDK extension. Local build:
+  `flatpak-builder --allow=network builddir packaging/flathub/io.github.lokmac.Squirminal.json`.
+  Flathub submission additionally requires vendored cargo sources
+  (flatpak-cargo-generator) — tracked in the roadmap.
+* Snap: `packaging/snap/snapcraft.yaml` — core24, `classic` confinement.
+  Local build: `snapcraft pack` from the repo root.
+
+**Why the wide permissions:** a terminal emulator that cannot see the host
+filesystem or spawn host shells is decoration. Both packages therefore ship
+with deliberately broad access (`filesystem=host` / classic confinement),
+the same posture as other packaged terminals — stated here so nobody has to
+discover it via a permission prompt. The TUI (`squirm-tui`) is deliberately
+not sandboxed at all: it belongs in your real terminal, installed natively.
 
 ## Notes
 
