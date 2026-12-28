@@ -15,7 +15,7 @@ echo "== squirm security scan $(date -u +%FT%TZ) =="
 export PATH="$HOME/.cargo/bin:$PATH"
 
 echo "-- cargo audit --"
-cargo audit -n --file Cargo.lock || { echo "AUDIT: NEW ADVISORIES (see above; audit.toml lists triaged ones)"; exit 1; }
+cargo audit --file Cargo.lock || { echo "AUDIT: NEW ADVISORIES (see above; audit.toml lists triaged ones)"; exit 1; }
 
 echo "-- credential sweep (tracked files) --"
 # High-signal patterns only; adjust rather than silence.
