@@ -2,7 +2,7 @@ Source: squirm
 Section: utils
 Priority: optional
 Maintainer: Squirminal Maintainers <squirminal-agent@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), build-essential
+Build-Depends: debhelper-compat (= 13) | debhelper-compat (= 14), build-essential
 # The Rust toolchain (cargo, rustc) plus cmake are required on PATH but are
 # intentionally not listed: CI provides them via rustup, and distro rebuilds
 # supply the packaged toolchain. dpkg-checkbuilddeps only validates entries

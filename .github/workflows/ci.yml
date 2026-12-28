@@ -52,6 +52,12 @@ jobs:
           ref: ${{ github.ref }}
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y dpkg-dev debhelper
+      - name: build-deps diagnostic
+        run: |
+          dpkg-checkbuilddeps 2>/tmp/bd.err && echo "deps OK" || true
+          sed 's/^/::error::/' /tmp/bd.err
+          dpkg-query -W -f='${binary:Package} ${Version} ${Provides}\n' \
+            debhelper dpkg-dev build-essential 2>&1 | sed 's/^/::notice::/' || true
       - run: chmod +x scripts/build-packages.sh && ./scripts/build-packages.sh deb
       - name: RPM (Fedora container, cargo-generate-rpm)
         run: |
