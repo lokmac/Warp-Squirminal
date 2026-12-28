@@ -21,8 +21,22 @@ pub enum NetError {
 }
 
 /// True for loopback hosts (v4 and v6, and `localhost`).
+///
+/// Only IP *literals* are trusted: a DNS name like `127.evil.example`
+/// starts with "127." but resolves wherever its owner pleases, so prefix
+/// matching would be a plaintext/key exfiltration hole.
 pub fn is_loopback(host: &str) -> bool {
-    matches!(host, "localhost" | "127.0.0.1" | "::1" | "[::1]") || host.starts_with("127.")
+    if host == "localhost" {
+        return true;
+    }
+    let h = host
+        .strip_prefix('[')
+        .unwrap_or(host)
+        .strip_suffix(']')
+        .unwrap_or(host);
+    h.parse::<std::net::IpAddr>()
+        .map(|ip| ip.is_loopback())
+        .unwrap_or(false)
 }
 
 /// Guardrail used by every outbound call: `http://` is only acceptable for
@@ -58,9 +72,15 @@ pub fn rustls_config() -> Result<rustls::ClientConfig, NetError> {
 /// Build the shared reqwest client. Lives here so every crate uses the same
 /// TLS policy; `squirm-ai` and friends call this instead of constructing
 /// their own.
+///
+/// Redirects are refused outright: OpenAI-compatible endpoints do not
+/// redirect, and reqwest carries the `Authorization` header across
+/// redirects — a permissive endpoint (or a compromised one) could
+/// otherwise bounce our bearer key to an arbitrary host.
 pub fn build_http_client() -> Result<reqwest::Client, NetError> {
     reqwest::Client::builder()
         .use_preconfigured_tls(rustls_config()?)
+        .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(std::time::Duration::from_secs(10))
         .build()
         .map_err(|e| NetError::Tls(e.to_string()))
@@ -76,8 +96,12 @@ mod tests {
         assert!(is_loopback("127.0.0.1"));
         assert!(is_loopback("127.4.5.6"));
         assert!(is_loopback("::1"));
+        assert!(is_loopback("[::1]"));
         assert!(!is_loopback("192.168.1.10"));
         assert!(!is_loopback("api.openai.com"));
+        // DNS names that merely *look* like 127/8 are not loopback.
+        assert!(!is_loopback("127.evil.example"));
+        assert!(!is_loopback("127.1.evil.example"));
     }
 
     #[test]

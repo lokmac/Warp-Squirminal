@@ -13,7 +13,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct ProviderConfig {
     /// OpenAI-compatible base URL, e.g. `http://127.0.0.1:11434/v1` or
     /// `https://router.home.lan/v1`.
@@ -25,6 +25,18 @@ pub struct ProviderConfig {
     /// Optional API key. If unset, `SQUIRM_API_KEY` is used. Never logged.
     #[serde(default)]
     pub api_key: Option<String>,
+}
+
+/// Hand-written Debug so the API key can never leak through logging or
+/// `{:?}` formatting — it renders as `[set]` when present.
+impl std::fmt::Debug for ProviderConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ProviderConfig")
+            .field("base_url", &self.base_url)
+            .field("model", &self.model)
+            .field("api_key", &self.api_key.as_ref().map(|_| "[set]"))
+            .finish()
+    }
 }
 
 impl Default for ProviderConfig {
@@ -143,5 +155,23 @@ mod tests {
     fn defaults_when_empty() {
         let cfg: SquirmConfig = toml::from_str("").unwrap();
         assert!(cfg.provider.base_url.is_empty());
+    }
+
+    #[test]
+    fn debug_never_prints_the_api_key() {
+        let cfg: SquirmConfig = toml::from_str(
+            r#"
+            [provider]
+            base_url = "https://router.example.lan/v1"
+            api_key = "sk-super-secret-value"
+            "#,
+        )
+        .unwrap();
+        let shown = format!("{cfg:?}");
+        assert!(
+            !shown.contains("sk-super-secret-value"),
+            "key leaked: {shown}"
+        );
+        assert!(shown.contains("[set]"));
     }
 }

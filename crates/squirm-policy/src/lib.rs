@@ -82,25 +82,40 @@ impl ElevationRequest {
 
     /// Render the approval card shown to the human. Kept plain-text so both
     /// the GUI and the TUI (and logs) can use the same source of truth.
+    ///
+    /// All free-text fields are sanitized: control characters (including
+    /// ANSI escapes and newlines) are flattened to spaces so a justification
+    /// authored upstream — e.g. by a model — can never forge extra card
+    /// lines or spoof the terminal.
     pub fn render_card(&self) -> String {
         let mut card = String::new();
         card.push_str("── sudo approval requested ─────────────────────────\n");
-        card.push_str(&format!("command : {}\n", self.display_command()));
+        card.push_str(&format!(
+            "command : {}\n",
+            sanitize(&self.display_command())
+        ));
         if let Some(dir) = &self.working_dir {
-            card.push_str(&format!("cwd     : {dir}\n"));
+            card.push_str(&format!("cwd     : {}\n", sanitize(dir)));
         }
         card.push_str(&format!("risk    : {:?}\n", self.risk));
-        card.push_str(&format!("why     : {}\n", self.justification));
+        card.push_str(&format!("why     : {}\n", sanitize(&self.justification)));
         if !self.follow_up.is_empty() {
             card.push_str("then    :\n");
             for f in &self.follow_up {
-                card.push_str(&format!("  • {f}\n"));
+                card.push_str(&format!("  • {}\n", sanitize(f)));
             }
         }
         card.push_str("                                                       \n");
         card.push_str("[y] approve   [n] deny   [e] edit   [d] show detail\n");
         card
     }
+}
+
+/// Flatten control characters (ANSI escapes, newlines, tabs, …) to spaces.
+fn sanitize(s: &str) -> String {
+    s.chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect()
 }
 
 /// Minimal POSIX single-quote wrapping for display.
@@ -161,5 +176,19 @@ mod tests {
         r.args = vec!["; rm -rf /".into()];
         let d = r.display_command();
         assert!(d.contains("'; rm -rf /'"), "got {d}");
+    }
+
+    #[test]
+    fn card_sanitizes_control_characters() {
+        let mut r = req();
+        // ANSI escape + forged second "why" line via newline.
+        r.justification = "ok\u{1b}[31mRED\u{1b}[0m\nwhy     : FORGED".into();
+        let card = r.render_card();
+        assert!(!card.contains('\u{1b}'), "ESC must be stripped");
+        assert_eq!(
+            card.lines().filter(|l| l.starts_with("why     :")).count(),
+            1,
+            "justification must not forge extra lines"
+        );
     }
 }

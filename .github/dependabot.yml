@@ -1,0 +1,32 @@
+# Dependency freshness + security updates.
+# - cargo: raises PRs when RustSec advisories affect our lockfile or when
+#   dependencies update (weekly; the daily local cargo-audit scan is the
+#   faster path — Dependabot is the fix-proposal path).
+# - github-actions: keeps pinned action SHAs current.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "07:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - dependencies
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "07:00"
+      timezone: "UTC"
+    commit-message:
+      prefix: chore(ci)
+    labels:
+      - dependencies
+      - ci

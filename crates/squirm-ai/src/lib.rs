@@ -90,8 +90,20 @@ pub enum AiError {
     Malformed(String),
     #[error("no endpoint configured — set [provider] base_url in squirm.toml")]
     NoEndpoint,
+    #[error("endpoint rejected: {0}")]
+    Rejected(String),
     #[error(transparent)]
     Net(#[from] squirm_net::NetError),
+}
+
+/// Cap error bodies from the endpoint before they reach logs/UI (2 KiB).
+fn cap_body(mut body: String) -> String {
+    const LIMIT: usize = 2048;
+    if body.len() > LIMIT {
+        body.truncate(LIMIT);
+        body.push_str(" …[truncated]");
+    }
+    body
 }
 
 /// The client. v0.1 ships the request/response types and a liveness probe;
@@ -107,6 +119,19 @@ impl Client {
     pub fn new(cfg: &squirm_config::ProviderConfig) -> Result<Self, AiError> {
         if cfg.base_url.trim().is_empty() {
             return Err(AiError::NoEndpoint);
+        }
+        // Enforce the transport policy at the chokepoint: parse the URL and
+        // refuse plaintext (and odd schemes) to non-loopback hosts *before*
+        // any request can carry a bearer key.
+        let url = reqwest::Url::parse(cfg.base_url.trim())
+            .map_err(|e| AiError::Rejected(format!("base_url is not a valid URL: {e}")))?;
+        let host = url.host_str().unwrap_or("");
+        if !squirm_net::scheme_allowed(url.scheme(), host) {
+            return Err(AiError::Rejected(format!(
+                "{}://{} — http:// is only allowed for loopback hosts (127.0.0.0/8, ::1, localhost); use https:// for anything else",
+                url.scheme(),
+                host
+            )));
         }
         let http = squirm_net::build_http_client()?;
         Ok(Self {
@@ -145,7 +170,7 @@ impl Client {
             .map_err(|e| AiError::Unreachable(e.to_string()))?;
         let status = resp.status();
         if !status.is_success() {
-            let body = resp.text().await.unwrap_or_default();
+            let body = cap_body(resp.text().await.unwrap_or_default());
             return Err(AiError::Http {
                 status: status.as_u16(),
                 body,
@@ -173,7 +198,7 @@ impl Client {
             .map_err(|e| AiError::Unreachable(e.to_string()))?;
         let status = resp.status();
         if !status.is_success() {
-            let body = resp.text().await.unwrap_or_default();
+            let body = cap_body(resp.text().await.unwrap_or_default());
             return Err(AiError::Http {
                 status: status.as_u16(),
                 body,
@@ -193,5 +218,56 @@ impl Client {
             })
             .unwrap_or_default();
         Ok(models)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cfg(base_url: &str) -> squirm_config::ProviderConfig {
+        squirm_config::ProviderConfig {
+            base_url: base_url.into(),
+            model: "m".into(),
+            api_key: None,
+        }
+    }
+
+    #[test]
+    fn rejects_empty_endpoint() {
+        assert!(matches!(Client::new(&cfg("")), Err(AiError::NoEndpoint)));
+    }
+
+    #[test]
+    fn rejects_plaintext_to_remote() {
+        // The whole point: a bearer key must never leave in cleartext.
+        assert!(matches!(
+            Client::new(&cfg("http://router.home.lan/v1")),
+            Err(AiError::Rejected(_))
+        ));
+        assert!(matches!(
+            Client::new(&cfg("http://127.evil.example/v1")),
+            Err(AiError::Rejected(_))
+        ));
+    }
+
+    #[test]
+    fn accepts_loopback_http_and_remote_https() {
+        assert!(Client::new(&cfg("http://127.0.0.1:11434/v1")).is_ok());
+        assert!(Client::new(&cfg("https://router.home.lan/v1")).is_ok());
+    }
+
+    #[test]
+    fn rejects_garbage_url() {
+        assert!(matches!(
+            Client::new(&cfg("not a url")),
+            Err(AiError::Rejected(_))
+        ));
+    }
+
+    #[test]
+    fn caps_error_bodies() {
+        let big = cap_body("x".repeat(5000));
+        assert!(big.len() < 2200 && big.ends_with("…[truncated]"));
     }
 }

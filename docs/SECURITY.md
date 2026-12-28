@@ -11,7 +11,9 @@
 
 ## Transport: post-quantum by default (release builds)
 
-* TLS 1.3 only for non-loopback endpoints (`squirm-net`).
+* rustls (aws-lc-rs) for all non-loopback endpoints (`squirm-net`): TLS
+  1.2–1.3, AEAD-only suites, with the hybrid X25519+ML-KEM-768 key
+  exchange offered first wherever the server supports TLS 1.3.
 * **Hybrid X25519 + ML-KEM-768** key exchange (NIST FIPS 203) via
   rustls + aws-lc-rs — always on, not a build option. Hybrid means:
   quantum-secure *and* compatible with today's stacks; if ML-KEM is later
