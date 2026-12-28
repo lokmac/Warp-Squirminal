@@ -17,6 +17,8 @@ jobs:
         os: [ubuntu-24.04, macos-14, macos-15]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -32,6 +34,8 @@ jobs:
     steps:
       - run: dnf install -y git rust cargo which cmake
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - run: cargo test --workspace
 
   packages:
@@ -40,6 +44,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y dpkg-dev debhelper
       - run: chmod +x scripts/build-packages.sh && ./scripts/build-packages.sh deb
@@ -62,6 +68,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/download-artifact@v4
         with:
           name: packages
