@@ -32,7 +32,7 @@ jobs:
     container:
       image: fedora:latest
     steps:
-      - run: dnf install -y git rust cargo which cmake
+      - run: dnf install -y git cargo rust which cmake make gcc perl
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
@@ -49,16 +49,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y dpkg-dev debhelper
       - run: chmod +x scripts/build-packages.sh && ./scripts/build-packages.sh deb
-      - name: RPM (Fedora container)
+      - name: RPM (Fedora container, cargo-generate-rpm)
         run: |
           docker run --rm -v "$PWD":/src -w /src fedora:latest bash -c \
-            "dnf install -y rpm-build cargo rust cmake make gcc perl git which && \
+            "dnf install -y cargo rust cmake make gcc perl git which && \
              git config --global --add safe.directory /src && \
+             cargo install cargo-generate-rpm --locked && \
              ./scripts/build-packages.sh rpm"
       - uses: actions/upload-artifact@v7
         with:
           name: packages
-          path: dist/*
+          path: |
+            dist/*.deb
+            dist/*.rpm
 
   release:
     name: Pre-release (alpha tags only)

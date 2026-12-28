@@ -20,14 +20,21 @@ mode="${1:-all}"
 if [ "$mode" = all ] || [ "$mode" = deb ]; then
   echo "==> building .deb (version ${VERSION})"
   dpkg-buildpackage -us -uc -b
-  mv ../squirm_* dist/ 2>/dev/null || true
+  mv ../squirm_*.deb dist/ 2>/dev/null || true
 fi
 
 if [ "$mode" = all ] || [ "$mode" = rpm ]; then
-  if ! command -v rpmbuild >/dev/null 2>&1; then
-    echo "==> rpmbuild not available; skipping rpm" >&2
+  if cargo generate-rpm --help >/dev/null 2>&1; then
+    # Proven path: cargo-generate-rpm reads [package.metadata.generate-rpm]
+    # from apps/squirm/Cargo.toml (version override 0.1.0~alpha.N lives there).
+    echo "==> building .rpm (cargo-generate-rpm)"
+    cargo build --release
+    cargo generate-rpm -p apps/squirm \
+      -o "dist/squirm-$(cargo pkgid -p squirm | sed 's/.*#//' | tr '-' '~')-1.x86_64.rpm"
+  elif ! command -v rpmbuild >/dev/null 2>&1; then
+    echo "==> neither cargo-generate-rpm nor rpmbuild available; skipping rpm" >&2
   else
-    echo "==> building .rpm (version ${NUMVER}, release 0.${PRERELEASE:-1})"
+    echo "==> building .rpm (rpmbuild, version ${NUMVER}, release 0.${PRERELEASE:-1})"
     SRCROOT=$(mktemp -d)
     git archive --prefix="squirm-${NUMVER}/" HEAD | gzip > "${SRCROOT}/squirm-${NUMVER}.tar.gz"
     rpmbuild -bb packaging/rpm/squirm.spec \
