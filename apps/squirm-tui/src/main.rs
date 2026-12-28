@@ -11,7 +11,7 @@ use crossterm::{
 };
 use ratatui::{
     layout::Rect,
-    style::{Style, Stylize},
+    style::Style,
     text::{Line, Span},
     widgets::{Block as TBlock, Borders, Paragraph, Widget},
     Terminal,
