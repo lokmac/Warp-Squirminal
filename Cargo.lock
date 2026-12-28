@@ -1233,7 +1233,6 @@ dependencies = [
  "squirm-policy",
  "squirm-terminal",
  "thiserror 2.0.27",
- "tokio",
 ]
 
 [[package]]

@@ -12,4 +12,3 @@ squirm-ai.workspace = true
 squirm-policy.workspace = true
 squirm-terminal.workspace = true
 thiserror.workspace = true
-tokio.workspace = true
