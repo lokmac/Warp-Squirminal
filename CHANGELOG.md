@@ -2,14 +2,18 @@
 
 All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
-## v0.1.0-alpha.2 — 2026-12-28
+## v0.1.0-alpha.2 — 2026-12-29
 
-* Packaging: `.deb` (debhelper), `.rpm` (spec, Fedora/Nobara), Homebrew
-  formula prepared; `scripts/build-packages.sh`; CI builds both on every
-  push and attaches them to alpha pre-releases on tag (docs/PACKAGING.md).
-* Docs: install story separated from developer workflow; release policy
-  and attributions reworded (no third-party sponsorship claims; nothing
-  ported from upstream yet).
+* Docs: full build-from-source guide (prerequisites → download → build →
+  run → PATH → endpoint config → uninstall) is now the install path;
+  packaging (`.deb`/`.rpm`/Homebrew) is in progress in CI and not yet
+  published (docs/PACKAGING.md).
+* CI: checkout/artifact actions v7 (repository uses the SHA-256 object
+  format); macOS jobs best-effort under runner capacity issues; RPM job
+  aligned with cargo-generate-rpm; alpha pre-releases publish source +
+  notes, attaching packages only once the pipeline is green.
+* Attributions corrected: no third-party sponsorship claims; nothing
+  ported from upstream yet; prior art documented (docs/PRIOR_ART.md).
 
 ## v0.1.0-alpha.1 — 2026-12-28
 

@@ -1,5 +1,10 @@
 # Packaging
 
+> **Status: in progress.** Packages are built as CI artifacts for
+> development only and are **not published to releases yet**. Until this
+> banner is removed, install from source — see the README's
+> "Getting Squirminal" guide.
+
 Version source of truth is the Cargo workspace (`Cargo.toml` →
 `[workspace.package] version`). Everything else derives from it or is
 parameterised at build time:
