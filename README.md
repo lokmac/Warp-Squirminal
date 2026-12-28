@@ -26,13 +26,25 @@ vendor cloud. The terminal is local; inference is whatever you point it at.
 * Support targets: Nobara, Fedora, Debian, macOS, with a 10-year rolling
   window tied to distro support ([docs/SUPPORT_POLICY.md](docs/SUPPORT_POLICY.md)).
 
-## Quick start (dev)
+## Installing
+
+**Not packaged yet — this is alpha.** The plan (v0.4.x) is ordinary installs:
+RPM for Fedora/Nobara (`dnf install squirm`), `.deb` for Debian, Homebrew
+formula for macOS. Until then, the only way to run it is building from
+source, below. If you want installable builds sooner, say so — packaging
+can be pulled forward.
+
+## Building from source (developer workflow)
+
+Needs a Rust toolchain (`rustup` — that's the only prerequisite):
 
 ```sh
-cargo run -p squirm-tui            # the TUI
-cargo run -p squirm-gui            # GUI entrypoint (scaffold)
-cargo test --workspace             # policy/net/terminal/config tests
+cargo build --release      # binaries: target/release/squirm, squirm-tui
+cargo test --workspace     # policy/net/terminal/config tests
 ```
+
+`cargo run -p squirm-tui` is just the dev shortcut for "build then run" —
+never the intended user experience.
 
 Point it at your inference endpoint in `~/.config/squirm/squirm.toml`:
 
