@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+# Warp Squirminal debian rules — plain debhelper, cargo invoked directly.
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release
+
+override_dh_auto_test:
+	# The workspace test suite runs in CI; keep the package build lean.
+
+override_dh_auto_install:
+	install -Dm755 target/release/squirm $(CURDIR)/debian/squirm/usr/bin/squirm
+	install -Dm755 target/release/squirm-tui $(CURDIR)/debian/squirm/usr/bin/squirm-tui
+
+override_dh_auto_clean:
+	cargo clean || true
+	rm -rf debian/squirm

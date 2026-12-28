@@ -2,6 +2,15 @@
 
 All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
+## v0.1.0-alpha.2 — 2026-12-28
+
+* Packaging: `.deb` (debhelper), `.rpm` (spec, Fedora/Nobara), Homebrew
+  formula prepared; `scripts/build-packages.sh`; CI builds both on every
+  push and attaches them to alpha pre-releases on tag (docs/PACKAGING.md).
+* Docs: install story separated from developer workflow; release policy
+  and attributions reworded (no third-party sponsorship claims; nothing
+  ported from upstream yet).
+
 ## v0.1.0-alpha.1 — 2026-12-28
 
 First scaffold.

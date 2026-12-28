@@ -1,0 +1,5 @@
+squirm (0.1.0~alpha.2-1) unstable; urgency=medium
+
+  * Alpha scaffold: policy engine, PQ transport, TUI skeleton, packaging.
+
+ -- Squirminal Maintainers <squirminal-agent@users.noreply.github.com>  Mon, 28 Dec 2026 21:30:00 +0700

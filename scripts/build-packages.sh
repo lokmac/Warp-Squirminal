@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Build distribution packages into ./dist
+#   ./scripts/build-packages.sh deb   — .deb via dpkg-buildpackage (Debian/Ubuntu)
+#   ./scripts/build-packages.sh rpm   — .rpm via rpmbuild (Fedora/Nobara; skips if absent)
+#   ./scripts/build-packages.sh all   — both (default)
+#
+# Version source of truth: the Cargo workspace. debian/changelog and the RPM
+# Release field are derived/parameterised from it — see docs/PACKAGING.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+VERSION=$(cargo pkgid -p squirm-tui | sed 's/.*#//')
+NUMVER="${VERSION%%-*}"                    # 0.1.0
+PRERELEASE="${VERSION#*-}"                 # alpha.2 (or VERSION unchanged)
+[ "$PRERELEASE" = "$VERSION" ] && PRERELEASE=""
+
+mkdir -p dist
+mode="${1:-all}"
+
+if [ "$mode" = all ] || [ "$mode" = deb ]; then
+  echo "==> building .deb (version ${VERSION})"
+  dpkg-buildpackage -us -uc -b
+  mv ../squirm_* dist/ 2>/dev/null || true
+fi
+
+if [ "$mode" = all ] || [ "$mode" = rpm ]; then
+  if ! command -v rpmbuild >/dev/null 2>&1; then
+    echo "==> rpmbuild not available; skipping rpm" >&2
+  else
+    echo "==> building .rpm (version ${NUMVER}, release 0.${PRERELEASE:-1})"
+    SRCROOT=$(mktemp -d)
+    git archive --prefix="squirm-${NUMVER}/" HEAD | gzip > "${SRCROOT}/squirm-${NUMVER}.tar.gz"
+    rpmbuild -bb packaging/rpm/squirm.spec \
+      --define "_sourcedir ${SRCROOT}" \
+      --define "pkg_version ${NUMVER}" \
+      --define "pkg_release 0.${PRERELEASE:-1}" \
+      --define "_rpmdir ${PWD}/dist/rpm"
+    find dist/rpm -name '*.rpm' -exec mv {} dist/ ';'
+    rm -rf dist/rpm "$SRCROOT"
+  fi
+fi
+
+echo "==> dist/:"
+ls -l dist/

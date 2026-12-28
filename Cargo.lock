@@ -1227,7 +1227,7 @@ dependencies = [
 
 [[package]]
 name = "squirm-agent"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "squirm-ai",
  "squirm-policy",
@@ -1238,7 +1238,7 @@ dependencies = [
 
 [[package]]
 name = "squirm-ai"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "reqwest",
  "serde",
@@ -1252,7 +1252,7 @@ dependencies = [
 
 [[package]]
 name = "squirm-config"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "dirs",
  "serde",
@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "squirm-gui"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "squirm-ai",
  "squirm-config",
@@ -1271,7 +1271,7 @@ dependencies = [
 
 [[package]]
 name = "squirm-net"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "reqwest",
  "rustls",
@@ -1281,7 +1281,7 @@ dependencies = [
 
 [[package]]
 name = "squirm-policy"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "serde",
  "thiserror 2.0.27",
@@ -1289,14 +1289,14 @@ dependencies = [
 
 [[package]]
 name = "squirm-terminal"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "squirm-tui"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "crossterm",
  "ratatui",

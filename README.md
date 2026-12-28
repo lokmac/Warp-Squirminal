@@ -28,11 +28,21 @@ alphas. See [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## Installing
 
-**Not packaged yet — this is alpha.** The plan (v0.4.x) is ordinary installs:
-RPM for Fedora/Nobara (`dnf install squirm`), `.deb` for Debian, Homebrew
-formula for macOS. Until then, the only way to run it is building from
-source, below. If you want installable builds sooner, say so — packaging
-can be pulled forward.
+Alpha pre-releases ship `.deb` and `.rpm` files (plus source tarball) on the
+[releases page](https://github.com/lokmac/Warp-Squirminal/releases) — built
+by CI on every tag:
+
+```sh
+# Debian / Ubuntu
+sudo dpkg -i squirm_*_amd64.deb && sudo apt -f install
+# Fedora / Nobara
+sudo dnf install ./squirm-*.rpm
+```
+
+Homebrew: formula is prepared (`packaging/homebrew/squirm.rb`); the tap
+goes live once its repo exists — see [docs/PACKAGING.md](docs/PACKAGING.md).
+Both binaries land in one package: `squirm-tui` (the working full-page TUI)
+and `squirm` (GUI entrypoint, scaffold until the renderer lands).
 
 ## Building from source (developer workflow)
 
