@@ -8,8 +8,8 @@ your own OpenAI-compatible endpoint** — Ollama, vLLM, llama.cpp, LM Studio,
 LiteLLM, LocalAI, or any router on your LAN. No account. No telemetry. No
 vendor cloud. The terminal is local; inference is whatever you point it at.
 
-**Status: `v0.1.0-alpha.1` — foundations.** Per project policy this stays
-`-alpha` until the owner approves beta. See [docs/VERSIONING.md](docs/VERSIONING.md).
+**Status: `v0.1.0-alpha.1` — foundations.** All releases are pre-release
+alphas. See [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## What's here today
 

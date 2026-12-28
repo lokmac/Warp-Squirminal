@@ -1,7 +1,6 @@
 # Changelog
 
-All notable changes. Versions follow docs/VERSIONING.md — alpha-only until
-the owner approves promotion.
+All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
 ## v0.1.0-alpha.1 — 2026-12-28
 

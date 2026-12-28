@@ -9,10 +9,10 @@ Warp Squirminal uses semver with an **alpha-only gate**:
 
 ## The gate
 
-**All releases are `-alpha.N` until the project owner (Lachlan) explicitly
-approves promotion to beta or stable.** No agent, CI job, or contributor may
-tag or publish a `beta`, `rc`, or plain release without that approval in
-chat. CI refuses to publish anything not matching `*-alpha.*`.
+**Every release is a pre-release alpha.** `beta`, `rc`, and stable tags are
+reserved for when the project is genuinely ready for them. No agent, CI job,
+or contributor may tag or publish a `beta`, `rc`, or plain release — CI
+enforces this and refuses any tag not matching `*-alpha.*`.
 
 ## Conventions
 

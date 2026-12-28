@@ -1,7 +1,6 @@
 # Roadmap (alpha era)
 
-Everything here stays `-alpha.N` until the owner approves promotion
-(docs/VERSIONING.md).
+Everything here ships as `-alpha.N` pre-releases (docs/VERSIONING.md).
 
 ## v0.1.x — foundations (current)
 - [x] Workspace scaffold, licensing (AGPL-3.0 + MIT warpui carve-out), docs
