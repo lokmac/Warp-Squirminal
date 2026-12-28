@@ -1,0 +1,15 @@
+[package]
+name = "squirm-agent"
+description = "Local agent loop: conversation, tool calls, elevation-aware execution"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+squirm-ai.workspace = true
+squirm-policy.workspace = true
+squirm-terminal.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

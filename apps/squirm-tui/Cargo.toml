@@ -1,0 +1,17 @@
+[package]
+name = "squirm-tui"
+description = "Warp Squirminal full-page terminal UI (ratatui) — same modes and shortcuts as the GUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "squirm-tui"
+path = "src/main.rs"
+
+[dependencies]
+squirm-terminal.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true

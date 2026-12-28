@@ -1,0 +1,11 @@
+[package]
+name = "squirm-terminal"
+description = "Terminal core: PTY, VT emulation, block model, input modes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true

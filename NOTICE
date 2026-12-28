@@ -1,0 +1,35 @@
+Warp Squirminal — NOTICE
+========================
+
+Warp Squirminal is an independent, agent-developed project. It is NOT
+affiliated with, endorsed by, or sponsored by Warp (Denver Technologies, Inc.)
+or OpenAI. "Warp" and "Warp Terminal" are trademarks of their respective
+owners; the name "Warp Squirminal" is a tongue-in-cheek homage (see: the old
+programmer joke "terminal squirminal") and implies no affiliation.
+
+With that said — thanks, where thanks is due:
+
+* Denver Technologies, Inc. and the Warp team, for open-sourcing the Warp
+  terminal client under AGPL-3.0 (MIT for warpui_core/warpui). Warp's design —
+  block-based output, `!` command mode, `/` agent mode — is the UX this
+  project set out to reproduce for fully local AI. Upstream:
+  https://github.com/warpdotdev/Warp
+
+* OpenAI, as founding sponsor of the open-source Warp repository.
+
+* The OpenWarp community forks (zerx-lab/warp, npv2k1/openwarp,
+  sasuke39/openwarp), whose "Bring Your Own Provider" work on stripping
+  cloud dependencies from Warp informed our architecture, even where we do not
+  share code with them.
+
+* The authors of the Rust ecosystem crates this project builds on, including
+  (as of this writing) rustls, aws-lc-rs, tokio, reqwest, ratatui, crossterm,
+  serde, and toml — and, as the port proceeds, portable-pty, vte, wgpu, and
+  others as they are adopted.
+
+Licensing
+---------
+* This repository as a whole: GNU AGPL v3.0 (see LICENSE).
+* Portions deriving from warpui_core / warpui: MIT (see LICENSE-MIT).
+* This AGPL alignment is deliberate: Warp's client is AGPL-3.0, and any
+  derivative or closely-derived work must remain AGPL-3.0.

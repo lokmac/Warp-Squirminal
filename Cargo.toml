@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/squirm-config",
+    "crates/squirm-terminal",
+    "crates/squirm-ai",
+    "crates/squirm-agent",
+    "crates/squirm-policy",
+    "crates/squirm-net",
+    "apps/squirm-gui",
+    "apps/squirm-tui",
+]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/lokmac/Warp-Squirminal"
+publish = false
+
+[workspace.dependencies]
+squirm-config = { path = "crates/squirm-config" }
+squirm-terminal = { path = "crates/squirm-terminal" }
+squirm-ai = { path = "crates/squirm-ai" }
+squirm-policy = { path = "crates/squirm-policy" }
+squirm-net = { path = "crates/squirm-net" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+toml = "0.8"
+tracing = "0.1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "io-util", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+rustls = "0.23"
+webpki-roots = "0.26"
+ratatui = "0.29"
+crossterm = "0.28"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
