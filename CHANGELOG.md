@@ -2,6 +2,24 @@
 
 All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
+## v0.1.0-alpha.3 — 2026-12-29
+
+Security release — first full security review (docs/SECURITY-REVIEW-2026-12-29.md).
+
+* squirm-ai: endpoint transport policy now enforced at client construction —
+  plaintext `http://` to non-loopback hosts is refused before any request can
+  carry an API key; endpoint error bodies capped at 2 KiB.
+* squirm-net: HTTP redirects disabled on the shared client (reqwest carries
+  `Authorization` across redirects — a key-exfiltration path); `is_loopback`
+  now trusts IP literals only, not DNS names that merely look like 127/8.
+* squirm-config: `Debug` output redacts the API key (`[set]`).
+* squirm-policy: approval-card free-text fields sanitized — control
+  characters (ANSI escapes, newlines) can no longer forge card lines.
+* Supply chain: CI `supply-chain` job (cargo-audit + cargo-deny license
+  policy), `audit.toml` with time-boxed triage, Dependabot (cargo + actions).
+* Docs: TLS posture stated precisely (rustls 1.2–1.3, AEAD-only, hybrid
+  X25519+ML-KEM-768 offered first). 7 new security regression tests.
+
 ## v0.1.0-alpha.2 — 2026-12-29
 
 * Docs: full build-from-source guide (prerequisites → download → build →

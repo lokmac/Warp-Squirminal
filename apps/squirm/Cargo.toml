@@ -21,7 +21,7 @@ tokio.workspace = true
 [package.metadata.generate-rpm]
 # RPM versions forbid '-'; '~alpha.N' is the canonical "sorts before the
 # release" prerelease form. Keep in step with the workspace version.
-version = "0.1.0~alpha.2"
+version = "0.1.0~alpha.3"
 release = "1"
 license = "AGPL-3.0-only"
 url = "https://github.com/lokmac/Warp-Squirminal"

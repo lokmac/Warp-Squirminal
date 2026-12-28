@@ -1,7 +1,7 @@
 class Squirm < Formula
   desc "Local-AI terminal in the spirit of Warp"
   homepage "https://github.com/lokmac/Warp-Squirminal"
-  url "https://github.com/lokmac/Warp-Squirminal/archive/refs/tags/v0.1.0-alpha.2.tar.gz"
+  url "https://github.com/lokmac/Warp-Squirminal/archive/refs/tags/v0.1.0-alpha.3.tar.gz"
   # Update after tagging: curl -sL <url> | sha256sum
   sha256 "REPLACE_ME_AFTER_TAG"
   license "AGPL-3.0-only"
