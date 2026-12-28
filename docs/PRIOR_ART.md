@@ -38,6 +38,16 @@ support policy (see `docs/SUPPORT_POLICY.md`). Zap's own upstream-tracking
 status also informs this project's decision to keep the core small and
 independently maintainable.
 
+**Status & decision (2026-12-29).** Zap's repository was archived by its
+owner on 2026-11-17 (read-only; last code 2026-09-27). Adopting Zap's
+codebase as our GUI source was explicitly considered and **declined**: this
+project stays a clean, independently maintainable rebuild, mining Zap and
+its successors for ideas only. The active continuation of Zap's lineage is
+[q0wkp/zap-ng](https://github.com/q0wkp/zap-ng) (AGPL-3.0), which is watched
+for ideas and security-relevant fixes like any other prior art — notably its
+"keep deviations separate so upstream fixes keep flowing" discipline, which
+this project's docs/UX.md parity matrix follows in spirit.
+
 ## Everyone else
 
 The Rust ecosystem crates listed in `Cargo.lock`, the maintainers of the

@@ -72,6 +72,7 @@ PY
 }
 
 watch warp https://github.com/warpdotdev/Warp.git
-watch zap  https://github.com/zerx-lab/zap.git
+watch zap  https://github.com/zerx-lab/zap-warp.git
+watch zap-ng https://github.com/q0wkp/zap-ng.git
 
 echo "== sync complete =="
