@@ -19,6 +19,9 @@ mode="${1:-all}"
 
 if [ "$mode" = all ] || [ "$mode" = deb ]; then
   echo "==> building .deb (version ${VERSION})"
+  # noddebg: no automatic -dbgsym package in alpha artifacts (set
+  # DEB_BUILD_OPTIONS=noddebg=off downstream if you want debug symbols).
+  export DEB_BUILD_OPTIONS="noddebg ${DEB_BUILD_OPTIONS:-}"
   dpkg-buildpackage -us -uc -b
   mv ../squirm_*.deb dist/ 2>/dev/null || true
 fi
