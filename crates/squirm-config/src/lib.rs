@@ -50,7 +50,7 @@ impl Default for ProviderConfig {
 }
 
 fn default_model() -> String {
-    "gpt-3.5-turbo".into() // placeholder id; the endpoint decides what exists
+    "local-model".into() // neutral placeholder; the endpoint decides what exists
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

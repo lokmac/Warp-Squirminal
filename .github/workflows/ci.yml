@@ -7,6 +7,10 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
+# Least privilege by default; only the release job escalates to write.
+permissions:
+  contents: read
+
 jobs:
   lint-test:
     name: fmt + clippy + test (${{ matrix.os }})
@@ -20,10 +24,10 @@ jobs:
         os: [ubuntu-24.04, macos-15]
     continue-on-error: ${{ matrix.os != 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.ref }}
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           components: rustfmt, clippy
       - run: cargo fmt --all --check
@@ -34,10 +38,10 @@ jobs:
     name: supply chain (audit + deny)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.ref }}
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908  # v2
         with:
           tool: cargo-audit,cargo-deny
       - name: cargo-audit (RustSec advisories)
@@ -49,10 +53,11 @@ jobs:
     name: Fedora toolchain build
     runs-on: ubuntu-24.04
     container:
-      image: fedora:latest
+      # Pinned: a mutable ':latest' base image is an unpinned supply chain.
+      image: fedora:43
     steps:
       - run: dnf install -y git cargo rust which cmake make gcc perl
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.ref }}
       - run: cargo test --workspace
@@ -61,14 +66,13 @@ jobs:
     name: Packages (deb + rpm)
     needs: lint-test
     runs-on: ubuntu-24.04
-    # Packaging is still maturing; artifacts are for development only and
-    # must not fail the run or block releases (see README "Packages").
-    continue-on-error: true
+    # Packages ARE the release deliverable: a broken package must block the
+    # release rather than ship silently (M3 fix — release now needs this job).
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.ref }}
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
       - run: sudo apt-get update && sudo apt-get install -y build-essential dpkg-dev debhelper
       - name: build-deps diagnostic
         run: |
@@ -84,7 +88,7 @@ jobs:
              git config --global --add safe.directory /src && \
              cargo install cargo-generate-rpm --locked && \
              ./scripts/build-packages.sh rpm"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: packages
           path: |
@@ -93,16 +97,18 @@ jobs:
 
   release:
     name: Pre-release (alpha tags only)
-    needs: lint-test
+    needs: [lint-test, supply-chain, packages]
     runs-on: ubuntu-24.04
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Gate the publisher itself on an alpha tag (release-guard stays as the
+    # loud, explicit refusal for anything else).
+    if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-alpha.')
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.ref }}
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7
         continue-on-error: true
         with:
           name: packages

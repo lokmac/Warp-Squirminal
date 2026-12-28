@@ -43,6 +43,14 @@ pub struct ElevationRequest {
     /// workflow, so the human sees the road ahead, not just the next step.
     #[serde(default)]
     pub follow_up: Vec<String>,
+    /// Elevation binary the executor will use (`sudo`, `doas`, ...).
+    /// Display-only: execution always uses argv, never string interpolation.
+    #[serde(default = "default_elevator")]
+    pub elevator: String,
+}
+
+fn default_elevator() -> String {
+    "sudo".to_string()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -71,7 +79,7 @@ impl ElevationRequest {
     /// *display* rendering; execution always uses the argv list directly so
     /// quoting bugs in display can never affect what runs.
     pub fn display_command(&self) -> String {
-        let mut out = String::from("sudo ");
+        let mut out = format!("{} ", self.elevator);
         out.push_str(&shell_quote(&self.program));
         for a in &self.args {
             out.push(' ');
@@ -89,7 +97,10 @@ impl ElevationRequest {
     /// lines or spoof the terminal.
     pub fn render_card(&self) -> String {
         let mut card = String::new();
-        card.push_str("── sudo approval requested ─────────────────────────\n");
+        card.push_str(&format!(
+            "── {} approval requested ─────────────────────────\n",
+            self.elevator
+        ));
         card.push_str(&format!(
             "command : {}\n",
             sanitize(&self.display_command())
@@ -114,8 +125,27 @@ impl ElevationRequest {
 /// Flatten control characters (ANSI escapes, newlines, tabs, …) to spaces.
 fn sanitize(s: &str) -> String {
     s.chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
+        .map(|c| {
+            if c.is_control() || is_invisible_format(c) {
+                ' '
+            } else {
+                c
+            }
+        })
         .collect()
+}
+
+/// Unicode format characters that are invisible or reorder text visually
+/// (bidi overrides/embeddings/isolates, zero-width chars, BOM). `is_control`
+/// covers Cc only; Cf characters like U+202E RLE could visually scramble the
+/// card so the human approves something other than what they read.
+fn is_invisible_format(c: char) -> bool {
+    matches!(c as u32,
+        0x200B..=0x200F   // ZWSP, ZWNJ, ZWJ, LRM, RLM
+        | 0x202A..=0x202E // LRE, RLE, PDF, LRO, RLO
+        | 0x2060..=0x2064 // word joiner + invisible math operators
+        | 0x2066..=0x2069 // LRI, RLI, FSI, PDI
+        | 0xFEFF) // BOM
 }
 
 /// Minimal POSIX single-quote wrapping for display.
@@ -142,7 +172,26 @@ mod tests {
             working_dir: None,
             risk: Risk::Medium,
             follow_up: vec![],
+            elevator: default_elevator(),
         }
+    }
+
+    #[test]
+    fn elevator_is_configurable_and_displayed() {
+        let mut r = req();
+        r.elevator = "doas".into();
+        let card = r.render_card();
+        assert!(card.contains("doas apt-get install -y ripgrep"));
+        assert!(card.contains("doas approval requested"));
+    }
+
+    #[test]
+    fn card_strips_bidi_overrides() {
+        let mut r = req();
+        // RLE: everything after it renders right-to-left in the terminal.
+        r.justification = "install ripgrep\u{202e}  ".to_string();
+        let card = r.render_card();
+        assert!(!card.contains('\u{202e}'), "bidi override must be stripped");
     }
 
     #[test]

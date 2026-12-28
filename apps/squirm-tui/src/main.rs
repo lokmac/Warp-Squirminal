@@ -28,6 +28,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     enable_raw_mode()?;
+    // Restores the terminal on any exit path — early error, `?`, or panic.
+    struct TerminalGuard;
+    impl Drop for TerminalGuard {
+        fn drop(&mut self) {
+            let _ = disable_raw_mode();
+            let _ = execute!(std::io::stdout(), LeaveAlternateScreen);
+        }
+    }
+    let _guard = TerminalGuard;
+
     let mut stdout = std::io::stdout();
     execute!(stdout, EnterAlternateScreen)?;
     let backend = ratatui::backend::CrosstermBackend::new(stdout);
@@ -35,8 +45,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let res = run(&mut terminal);
 
-    disable_raw_mode()?;
-    execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
+    drop(_guard);
     terminal.show_cursor()?;
     res
 }
@@ -72,7 +81,15 @@ fn run(
                     KeyCode::Backspace => {
                         input.pop();
                     }
-                    KeyCode::Char(c) => input.push(c),
+                    // Plain (or Shift-modified) characters only: Ctrl/Alt
+                    // combos must not silently insert their base letter
+                    // (e.g. Ctrl+D typing 'd').
+                    KeyCode::Char(c)
+                        if key.modifiers.is_empty()
+                            || key.modifiers == crossterm::event::KeyModifiers::SHIFT =>
+                    {
+                        input.push(c)
+                    }
                     _ => {}
                 },
                 _ => {}

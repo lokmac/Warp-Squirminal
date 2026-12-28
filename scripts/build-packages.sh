@@ -23,6 +23,7 @@ if [ "$mode" = all ] || [ "$mode" = deb ]; then
   # DEB_BUILD_OPTIONS=noddebg=off downstream if you want debug symbols).
   export DEB_BUILD_OPTIONS="noddebg ${DEB_BUILD_OPTIONS:-}"
   dpkg-buildpackage -us -uc -b
+  rm -f ../squirm_*.deb  # never sweep stale debs from earlier runs
   mv ../squirm_*.deb dist/ 2>/dev/null || true
 fi
 
@@ -39,7 +40,8 @@ if [ "$mode" = all ] || [ "$mode" = rpm ]; then
   else
     echo "==> building .rpm (rpmbuild, version ${NUMVER}, release 0.${PRERELEASE:-1})"
     SRCROOT=$(mktemp -d)
-    git archive --prefix="squirm-${NUMVER}/" HEAD | gzip > "${SRCROOT}/squirm-${NUMVER}.tar.gz"
+    REF="${CI_COMMIT_TAG:-$(git describe --tags --exact-match 2>/dev/null || echo HEAD)}"
+    git archive --prefix="squirm-${NUMVER}/" "$REF" | gzip > "${SRCROOT}/squirm-${NUMVER}.tar.gz"
     rpmbuild -bb packaging/rpm/squirm.spec \
       --define "_sourcedir ${SRCROOT}" \
       --define "pkg_version ${NUMVER}" \

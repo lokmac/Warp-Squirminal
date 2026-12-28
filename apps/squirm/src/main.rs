@@ -29,7 +29,7 @@ async fn main() {
         return;
     }
 
-    match squirm_ai::Client::new(&cfg.provider) {
+    match squirm_ai::Client::from_config(&cfg) {
         Ok(client) => match client.list_models().await {
             Ok(models) => println!(
                 "endpoint OK — {} model(s) visible, default: {}",

@@ -109,11 +109,17 @@ fn cap_body(mut body: String) -> String {
 /// The client. v0.1 ships the request/response types and a liveness probe;
 /// streaming chat lands in the next alpha.
 pub struct Client {
-    base_url: String,
+    /// Parsed, validated endpoint base with a trailing slash; request paths
+    /// are joined onto it (never string-formatted).
+    base: reqwest::Url,
     api_key: Option<String>,
     model: String,
     http: reqwest::Client,
 }
+
+/// Hard cap on endpoint response bodies (32 MiB). A hostile or broken
+/// endpoint must not be able to OOM the terminal.
+const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
 
 impl Client {
     pub fn new(cfg: &squirm_config::ProviderConfig) -> Result<Self, AiError> {
@@ -123,7 +129,7 @@ impl Client {
         // Enforce the transport policy at the chokepoint: parse the URL and
         // refuse plaintext (and odd schemes) to non-loopback hosts *before*
         // any request can carry a bearer key.
-        let url = reqwest::Url::parse(cfg.base_url.trim())
+        let mut url = reqwest::Url::parse(cfg.base_url.trim())
             .map_err(|e| AiError::Rejected(format!("base_url is not a valid URL: {e}")))?;
         let host = url.host_str().unwrap_or("");
         if !squirm_net::scheme_allowed(url.scheme(), host) {
@@ -133,13 +139,66 @@ impl Client {
                 host
             )));
         }
+        // A base URL must be a pure origin+path: userinfo would leak into
+        // reqwest error strings (which we print), and query/fragment would
+        // corrupt joined request paths.
+        if !url.username().is_empty() || url.password().is_some() {
+            return Err(AiError::Rejected(
+                "base_url must not embed credentials (user:pass@host); use api_key or SQUIRM_API_KEY".into(),
+            ));
+        }
+        if url.query().is_some() || url.fragment().is_some() {
+            return Err(AiError::Rejected(
+                "base_url must not contain a query string or fragment".into(),
+            ));
+        }
+        if !url.path().ends_with('/') {
+            url.set_path(&format!("{}/", url.path()));
+        }
         let http = squirm_net::build_http_client()?;
         Ok(Self {
-            base_url: cfg.base_url.trim_end_matches('/').to_string(),
+            base: url,
             api_key: cfg.api_key.clone(),
             model: cfg.model.clone(),
             http,
         })
+    }
+
+    /// Build from the full app config, applying the documented
+    /// `SQUIRM_API_KEY` environment fallback (docs/SECURITY.md).
+    pub fn from_config(cfg: &squirm_config::SquirmConfig) -> Result<Self, AiError> {
+        let mut provider = cfg.provider.clone();
+        if provider.api_key.is_none() {
+            provider.api_key = cfg.effective_api_key();
+        }
+        Self::new(&provider)
+    }
+
+    fn endpoint(&self, path: &str) -> Result<reqwest::Url, AiError> {
+        self.base
+            .join(path)
+            .map_err(|e| AiError::Rejected(format!("bad endpoint path: {e}")))
+    }
+
+    /// Read a JSON body with a hard size cap: a hostile or broken endpoint
+    /// must not be able to OOM the terminal.
+    async fn read_json(resp: reqwest::Response) -> Result<serde_json::Value, AiError> {
+        let mut resp = resp;
+        let mut buf: Vec<u8> = Vec::new();
+        while let Some(chunk) = resp
+            .chunk()
+            .await
+            .map_err(|e| AiError::Malformed(e.to_string()))?
+        {
+            if buf.len() + chunk.len() > MAX_RESPONSE_BYTES {
+                return Err(AiError::Malformed(format!(
+                    "response exceeds {} MiB cap",
+                    MAX_RESPONSE_BYTES / (1024 * 1024)
+                )));
+            }
+            buf.extend_from_slice(&chunk);
+        }
+        serde_json::from_slice(&buf).map_err(|e| AiError::Malformed(e.to_string()))
     }
 
     pub fn model(&self) -> &str {
@@ -159,7 +218,7 @@ impl Client {
         };
         let mut req = self
             .http
-            .post(format!("{}/chat/completions", self.base_url))
+            .post(self.endpoint("chat/completions")?)
             .json(&body);
         if let Some(k) = &self.api_key {
             req = req.bearer_auth(k);
@@ -176,10 +235,7 @@ impl Client {
                 body,
             });
         }
-        let v: serde_json::Value = resp
-            .json()
-            .await
-            .map_err(|e| AiError::Malformed(e.to_string()))?;
+        let v = Self::read_json(resp).await?;
         v.pointer("/choices/0/message/content")
             .and_then(|c| c.as_str())
             .map(String::from)
@@ -188,7 +244,12 @@ impl Client {
 
     /// GET /models — used as both a capability probe and a health check.
     pub async fn list_models(&self) -> Result<Vec<String>, AiError> {
-        let mut req = self.http.get(format!("{}/models", self.base_url));
+        // Health probes must fail fast; chat has no total timeout because
+        // local generation legitimately takes minutes.
+        let mut req = self
+            .http
+            .get(self.endpoint("models")?)
+            .timeout(std::time::Duration::from_secs(30));
         if let Some(k) = &self.api_key {
             req = req.bearer_auth(k);
         }
@@ -204,10 +265,7 @@ impl Client {
                 body,
             });
         }
-        let v: serde_json::Value = resp
-            .json()
-            .await
-            .map_err(|e| AiError::Malformed(e.to_string()))?;
+        let v = Self::read_json(resp).await?;
         let models = v
             .get("data")
             .and_then(|d| d.as_array())
@@ -263,6 +321,40 @@ mod tests {
             Client::new(&cfg("not a url")),
             Err(AiError::Rejected(_))
         ));
+    }
+
+    #[test]
+    fn rejects_urls_with_credentials_or_query() {
+        assert!(matches!(
+            Client::new(&cfg("http://user:sekret@127.0.0.1:11434/v1")),
+            Err(AiError::Rejected(_))
+        ));
+        assert!(matches!(
+            Client::new(&cfg("https://router.example.lan/v1?debug=1")),
+            Err(AiError::Rejected(_))
+        ));
+    }
+
+    #[test]
+    fn from_config_applies_env_key_fallback() {
+        std::env::set_var("SQUIRM_API_KEY", "sk-env-probe-value");
+        let mut app = squirm_config::SquirmConfig::default();
+        app.provider.base_url = "http://127.0.0.1:11434/v1".into();
+        let c = Client::from_config(&app).unwrap();
+        assert_eq!(c.api_key.as_deref(), Some("sk-env-probe-value"));
+        std::env::remove_var("SQUIRM_API_KEY");
+    }
+
+    #[test]
+    fn joins_paths_not_strings() {
+        // A base_url with a query would have produced a malformed URL under
+        // the old format!() path building; now it is rejected outright, and
+        // normal bases join cleanly.
+        let c = Client::new(&cfg("https://router.example.lan/v1")).unwrap();
+        assert_eq!(
+            c.endpoint("chat/completions").unwrap().as_str(),
+            "https://router.example.lan/v1/chat/completions"
+        );
     }
 
     #[test]

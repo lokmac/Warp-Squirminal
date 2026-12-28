@@ -37,7 +37,7 @@
 | Purpose | Primitive | Source |
 |---|---|---|
 | TLS key exchange | X25519 + ML-KEM-768 hybrid | rustls / aws-lc-rs (FIPS 203) |
-| TLS AEAD | TLS 1.3 suites (AES-GCM / ChaCha20-Poly1305) | rustls |
+| TLS AEAD | TLS 1.2–1.3 AEAD-only suites (AES-GCM / ChaCha20-Poly1305); PQ hybrid group on 1.3 | rustls |
 | Root trust | webpki-roots (Mozilla bundle) | webpki-roots |
 | Future auth sigs | ML-DSA-65 (planned) | aws-lc-rs / liboqs |
 

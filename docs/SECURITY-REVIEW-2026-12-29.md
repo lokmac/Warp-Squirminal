@@ -65,3 +65,27 @@ local-first design in `docs/SECURITY.md`.
 v0.2 (sudo execution path + keyring) requires a review pass **before** the
 elevation code ships — the policy crate's display layer is done; the moment
 real `exec` lands, F-09's contract must be verified in code and tested.
+
+---
+
+## Addendum 2026-12-29 — independent scan triage (Mistral 4 Large, HEAD 877e086)
+
+An independent scan by the owner produced findings H1/M1–M6/B1–B5. All are
+in our own code (nothing ported from upstream Warp), so no upstream sync
+concern applies. Triage:
+
+| ID | Verdict | Action |
+|----|---------|--------|
+| H1 | **Valid** | Fixed pre-report (`1a943a1`): untracked debhelper state + binaries, gitignored. Blobs remain in history (~4 MB); rewrite deferred pre-1.0 by owner's call. |
+| M1 | **Valid** | Fixed: `Client::from_config` applies the documented `SQUIRM_API_KEY` fallback; GUI app wired to it; test added. |
+| M2 | **Valid** | Fixed: all actions SHA-pinned (Dependabot keeps pins fresh); workflow-level `permissions: contents: read`. |
+| M3 | **Valid** | Fixed: `release` now `needs: [lint-test, supply-chain, packages]`, `packages` no longer `continue-on-error`, and the alpha-tag condition is on the publisher itself. |
+| M4 | **Valid** | Fixed: 32 MiB hard cap on success-path bodies (chunked read), 300 s read timeout (generation-aware), 30 s timeout on the `/models` probe. |
+| M5 | **Valid** | Fixed: dropped `org.freedesktop.secrets` talk-name (no keyring yet), pinned git source to a commit, removed non-standard `x-notes`. |
+| M6 | **Valid** | Fixed: snap version `0.1.0-alpha3` (`~` rejected by snapcraft, LP #1777659). |
+| B1 | **Partially rejected** | TLS 1.2 floor kept deliberately: rustls 1.2 is AEAD-only and keeps older self-hosted routers working; PQ hybrid applies on 1.3 regardless. Docs table aligned with prose. Owner may revisit. |
+| B2 | **Valid** | Fixed: base URLs with userinfo/query/fragment rejected; request paths built with `Url::join`; tests. |
+| B3 | **Valid** | Fixed: RAII `TerminalGuard` restores the terminal on error/panic; Ctrl/Alt combos no longer insert their base letter. |
+| B4 | **Valid** | Fixed: sanitizer now strips Cf/invisible-format characters (bidi overrides, zero-width, BOM); test with U+202E. |
+| B5 | **Valid** | Fixed: configurable `elevator` (sudo/doas) in display + card; neutral `local-model` default; stale-deb sweep in build script; `git describe` for source archives; `verify-rpm.py` usage guard; `fedora:43` pinned; `webpki-roots` aligned to 1.0. **Quinn finding is a false positive**: `Cargo.lock` lists the union of feature dependencies; `cargo tree -i quinn` is empty — it is not compiled. |
+| Packaging tradeoffs | Acknowledged | Unchanged (documented; tap stays unpublished until sha + review). |

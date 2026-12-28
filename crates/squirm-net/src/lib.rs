@@ -82,6 +82,10 @@ pub fn build_http_client() -> Result<reqwest::Client, NetError> {
         .use_preconfigured_tls(rustls_config()?)
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(std::time::Duration::from_secs(10))
+        // A hung endpoint must not stall the UI forever. 300 s of *silence*
+        // is generous: local models can think for minutes before the first
+        // byte, but a connection that quiet for 5 minutes is dead.
+        .read_timeout(std::time::Duration::from_secs(300))
         .build()
         .map_err(|e| NetError::Tls(e.to_string()))
 }

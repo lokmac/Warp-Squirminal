@@ -7,22 +7,17 @@
         "org.freedesktop.Sdk.Extension.rust-stable"
     ],
     "command": "squirm",
-    "x-notes": [
-        "STATUS: prepared, not published. Flathub submission requires",
-        "vendored cargo sources (flatpak-cargo-generator); until then,",
-        "build with: flatpak-builder --allow=network builddir this.json",
-        "Sandbox note: a terminal emulator that cannot see the host",
-        "filesystem or spawn host shells is decoration, so --filesystem=host",
-        "is intentional (same posture as other packaged terminals). The TUI",
-        "(squirm-tui) is deliberately NOT sandboxed — install it natively."
-    ],
+    // STATUS: prepared, not published. See docs/PACKAGING.md for the
+    // sandbox posture rationale (terminal needs host FS by nature) and the
+    // flatpak-cargo-generator step required before any Flathub submission.
+    // No org.freedesktop.secrets access: there is no keyring integration
+    // yet (F-05); re-add --talk-name when the keyring lands.
     "finish-args": [
         "--share=network",
         "--socket=wayland",
         "--socket=fallback-x11",
         "--device=dri",
         "--filesystem=host",
-        "--talk-name=org.freedesktop.secrets",
         "--talk-name=org.freedesktop.portal.Desktop"
     ],
     "build-options": {
@@ -62,7 +57,7 @@
                 {
                     "type": "git",
                     "url": "https://github.com/lokmac/Warp-Squirminal.git",
-                    "tag": "v0.1.0-alpha.2"
+                    "commit": "8aedfeb5dab963caa3e24be15f33724457b1d8ed78434c528f39279337b6d8c2"
                 }
             ]
         }

@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Verify a Squirminal RPM: headers + payload contents (no rpm toolchain needed)."""
 import sys
-import rpmfile
+
+if len(sys.argv) != 2:
+    print("usage: verify-rpm.py <file.rpm>", file=sys.stderr)
+    sys.exit(2)
+
+import rpmfile  # noqa: E402  (pip --user rpmfile)
 
 path = sys.argv[1]
 with open(path, "rb") as f:
