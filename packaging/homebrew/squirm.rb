@@ -3,7 +3,7 @@ class Squirm < Formula
   homepage "https://github.com/lokmac/Warp-Squirminal"
   url "https://github.com/lokmac/Warp-Squirminal/archive/refs/tags/v0.1.0-alpha.3.tar.gz"
   # Update after tagging: curl -sL <url> | sha256sum
-  sha256 "REPLACE_ME_AFTER_TAG"
+  sha256 "bc555de88942929f7de6906fc7cd744aae2f63a66f78d097df9debd7d90ec35d"
   license "AGPL-3.0-only"
 
   depends_on "cmake" => :build
