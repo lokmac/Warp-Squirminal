@@ -7,7 +7,7 @@ members = [
     "crates/squirm-agent",
     "crates/squirm-policy",
     "crates/squirm-net",
-    "apps/squirm-gui",
+    "apps/squirm",
     "apps/squirm-tui",
 ]
 

@@ -1,0 +1,35 @@
+[package]
+name = "squirm"
+description = "Warp Squirminal — local-AI terminal in the spirit of Warp (ships squirm + squirm-tui)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "squirm"
+path = "src/main.rs"
+
+[dependencies]
+squirm-ai.workspace = true
+squirm-config.workspace = true
+tokio.workspace = true
+
+# RPM packaging (cargo-generate-rpm). Ships both binaries; the TUI is the
+# working front-end while the GUI renderer lands.
+[package.metadata.generate-rpm]
+# RPM versions forbid '-'; '~alpha.N' is the canonical "sorts before the
+# release" prerelease form. Keep in step with the workspace version.
+version = "0.1.0~alpha.2"
+release = "1"
+license = "AGPL-3.0-only"
+url = "https://github.com/lokmac/Warp-Squirminal"
+assets = [
+    { source = "target/release/squirm", dest = "/usr/bin/squirm", mode = "755" },
+    { source = "target/release/squirm-tui", dest = "/usr/bin/squirm-tui", mode = "755" },
+    { source = "LICENSE", dest = "/usr/share/doc/squirm/LICENSE", mode = "644", doc = true },
+    { source = "LICENSE-MIT", dest = "/usr/share/doc/squirm/LICENSE-MIT", mode = "644", doc = true },
+    { source = "NOTICE", dest = "/usr/share/doc/squirm/NOTICE", mode = "644", doc = true },
+    { source = "README.md", dest = "/usr/share/doc/squirm/README.md", mode = "644", doc = true },
+]

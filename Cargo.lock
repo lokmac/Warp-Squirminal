@@ -1226,12 +1226,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "squirm"
+version = "0.1.0-alpha.2"
+dependencies = [
+ "squirm-ai",
+ "squirm-config",
+ "tokio",
+]
+
+[[package]]
 name = "squirm-agent"
 version = "0.1.0-alpha.2"
 dependencies = [
  "squirm-ai",
  "squirm-policy",
- "squirm-terminal",
  "thiserror 2.0.27",
 ]
 
@@ -1257,15 +1265,6 @@ dependencies = [
  "serde",
  "thiserror 2.0.27",
  "toml",
-]
-
-[[package]]
-name = "squirm-gui"
-version = "0.1.0-alpha.2"
-dependencies = [
- "squirm-ai",
- "squirm-config",
- "tokio",
 ]
 
 [[package]]
