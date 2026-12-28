@@ -66,8 +66,7 @@ The name is a joke you already know. The engineering is not.
 
 * AGPL-3.0 (see [LICENSE](LICENSE)); portions that may derive from Warp's
   `warpui_core`/`warpui` crates are MIT (see [LICENSE-MIT](LICENSE-MIT)).
-* Huge thanks to the Warp team for open-sourcing the client, to OpenAI as the
-  repo's founding sponsor, and to the OpenWarp community forks — full
-  attributions in [NOTICE](NOTICE).
+* Huge thanks to the Warp team for open-sourcing the client, and to the
+  OpenWarp community forks — full attributions in [NOTICE](NOTICE).
 * Not affiliated with or endorsed by Warp or OpenAI. "Warp" is a trademark of
   its owner; we borrowed the joke, not the brand.

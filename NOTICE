@@ -1,11 +1,12 @@
 Warp Squirminal — NOTICE
 ========================
 
-Warp Squirminal is an independent, agent-developed project. It is NOT
-affiliated with, endorsed by, or sponsored by Warp (Denver Technologies, Inc.)
-or OpenAI. "Warp" and "Warp Terminal" are trademarks of their respective
-owners; the name "Warp Squirminal" is a tongue-in-cheek homage (see: the old
-programmer joke "terminal squirminal") and implies no affiliation.
+Warp Squirminal is an independent project. It is NOT affiliated with,
+endorsed by, or sponsored by Warp (Denver Technologies, Inc.) or OpenAI.
+"Warp" and "Warp Terminal" are trademarks of their owner; we claim no
+rights in them. The name "Warp Squirminal" is a tongue-in-cheek homage
+(see: the old programmer joke "terminal squirminal") and implies no
+affiliation.
 
 With that said — thanks, where thanks is due:
 
@@ -15,11 +16,9 @@ With that said — thanks, where thanks is due:
   project set out to reproduce for fully local AI. Upstream:
   https://github.com/warpdotdev/Warp
 
-* OpenAI, as founding sponsor of the open-source Warp repository.
-
 * The OpenWarp community forks (zerx-lab/warp, npv2k1/openwarp,
-  sasuke39/openwarp), whose "Bring Your Own Provider" work on stripping
-  cloud dependencies from Warp informed our architecture, even where we do not
+  sasuke39/openwarp), whose published "Bring Your Own Provider" work on
+  stripping cloud dependencies from Warp informed our architecture; we do not
   share code with them.
 
 * The authors of the Rust ecosystem crates this project builds on, including

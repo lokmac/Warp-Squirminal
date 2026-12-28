@@ -43,10 +43,11 @@ keystrokes → front-end (GUI/TUI) → input mode (!, /, plain)
   renderer is wgpu-based (Wayland and X11 backends; KDE and GNOME are first
   class, no compositor assumptions beyond the protocol).
 * **D2 — Fork posture toward upstream Warp.** Upstream `warpdotdev/Warp`
-  (AGPL-3.0) is a *reference implementation*, merged in selectively where
-  porting beats rewriting (VT tables, block model details). Anything copied
-  stays AGPL and is noted in `NOTICE`. The MIT-licensed `warpui` crates may
-  be used under MIT (tracked in `LICENSE-MIT`).
+  (AGPL-3.0) is a *reference implementation*; code may be selectively ported
+  where that beats rewriting (VT tables, block model details). Nothing is
+  ported as of v0.1. Anything ported stays AGPL and is noted in `NOTICE`. The
+  MIT-licensed `warpui` crates may be used under MIT (tracked in
+  `LICENSE-MIT`).
 * **D3 — One endpoint, no fallbacks.** The AI client dials exactly the
   configured URL. If it's down, the error says so. No "helpful" fallback to a
   public API.
