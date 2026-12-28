@@ -30,6 +30,21 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
 
+  supply-chain:
+    name: supply chain (audit + deny)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit,cargo-deny
+      - name: cargo-audit (RustSec advisories)
+        run: cargo audit -n --file Cargo.lock
+      - name: cargo-deny (advisories + license policy)
+        run: cargo deny check advisories licenses sources
+
   fedora:
     name: Fedora toolchain build
     runs-on: ubuntu-24.04
