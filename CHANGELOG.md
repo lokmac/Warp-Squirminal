@@ -2,6 +2,23 @@
 
 All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
+## v0.1.0-alpha.4 — 2026-12-29
+
+Independent-scan remediation (triage table in docs/SECURITY-REVIEW-2026-12-29.md).
+
+* Committed build artifacts removed from git (H1); debhelper state gitignored.
+* `SQUIRM_API_KEY` environment fallback now actually wired into the client.
+* Endpoint hardening: response size cap (32 MiB), read timeouts, base URLs
+  with credentials/query/fragment rejected, request paths via `Url::join`.
+* TUI: terminal restored on any error/panic (RAII guard); Ctrl/Alt combos no
+  longer insert their base letter.
+* Approval cards: bidi/zero-width characters stripped; elevator configurable
+  (sudo/doas) and shown honestly on the card.
+* CI: all actions SHA-pinned, least-privilege permissions, releases gated on
+  packaging + supply-chain jobs and on the alpha tag itself; fedora:43 pinned.
+* Packaging: snap version syntax fixed; flatpak drops keyring access and
+  pins its source to a commit; Homebrew formula re-pinned for this tag.
+
 ## v0.1.0-alpha.3 — 2026-12-29
 
 Security release — first full security review (docs/SECURITY-REVIEW-2026-12-29.md).
