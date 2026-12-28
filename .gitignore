@@ -9,5 +9,10 @@ dist/
 coverage/
 .idea/
 .vscode/
-dist/
 .reference/
+# debhelper build state (never commit package dirs or stamps)
+debian/squirm/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+debian/debhelper-build-stamp
