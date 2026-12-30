@@ -1,0 +1,26 @@
+# squirm-hub spike compose file.
+#
+# SECURITY: the default bind is 127.0.0.1 — same-box hub only.
+# This project never exposes services publicly. For remote access bind an
+# overlay address instead (Tailscale/WireGuard), e.g. replace the ports line
+# with your node's overlay address:
+#
+#   ports:
+#     - "100.64.0.42:8443:8443"   # tailscale address of THIS host
+#
+# and terminate TLS with squirm-net (PQ hybrid) inside the hub — the hub
+# itself must serve https:// to any non-loopback client (docs/FLEET.md rule 3).
+services:
+  hub:
+    build:
+      context: ../..
+      dockerfile: experiments/fleet/hub/Containerfile
+    image: squirm-hub:spike
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - hub-state:/var/lib/squirm-hub
+
+volumes:
+  hub-state:

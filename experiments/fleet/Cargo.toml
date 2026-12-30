@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/fleet-proto", "crates/fleet-hub", "crates/fleet-agent"]
+
+[workspace.package]
+version = "0.0.0-spike"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/lokmac/Warp-Squirminal"
+publish = false
+
+[workspace.dependencies]
+fleet-proto = { path = "crates/fleet-proto" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

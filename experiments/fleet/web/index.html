@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+  Fleet spike: static console mock for layout review only.
+  No framework, no logic — open in a browser and judge the shape of the UI
+  before anything is built. Real data would arrive over WSS from squirm-hub.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>squirm-hub — console mock</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d;
+          --fg:#e6edf3; --dim:#8b949e; --acc:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+  header { display:flex; align-items:center; gap:1rem; padding:.6rem 1rem;
+           border-bottom:1px solid var(--line); background:var(--panel); }
+  header b { color:var(--acc); } header span { color:var(--dim); font-size:12px; }
+  main { display:grid; grid-template-columns:260px 1fr 340px; gap:12px; padding:12px;
+         height:calc(100vh - 49px); }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+            overflow:auto; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim);
+       margin:0; padding:.6rem .8rem; border-bottom:1px solid var(--line);
+       position:sticky; top:0; background:var(--panel); }
+  .dev { padding:.6rem .8rem; border-bottom:1px solid var(--line); }
+  .dev b { display:block; } .dev small { color:var(--dim); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .on { background:var(--ok); } .off { background:var(--dim); }
+  .block { margin:.6rem .8rem; border:1px solid var(--line); border-radius:6px; }
+  .block .cmd { padding:.4rem .6rem; font-family:ui-monospace,monospace;
+                border-bottom:1px solid var(--line); color:var(--acc); }
+  .block pre { margin:0; padding:.5rem .6rem; font-size:12px; color:var(--dim);
+               white-space:pre-wrap; }
+  .card { margin:.6rem .8rem; border:1px solid var(--warn); border-radius:6px; padding:.6rem; }
+  .card .risk { float:right; color:var(--warn); font-weight:600; font-size:12px; }
+  .card code { display:block; background:var(--bg); border-radius:4px; padding:.3rem .5rem;
+               font-size:12px; margin:.4rem 0; }
+  .card p { margin:.3rem 0; font-size:13px; color:var(--fg); }
+  .card .btns { display:flex; gap:.5rem; margin-top:.5rem; }
+  button { flex:1; padding:.35rem; border-radius:6px; border:1px solid var(--line);
+           background:var(--bg); color:var(--fg); cursor:pointer; }
+  .ok { border-color:var(--ok); color:var(--ok); } .no { border-color:var(--bad); color:var(--bad); }
+  .exp { color:var(--dim); font-size:12px; margin-top:.4rem; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; height:auto; } }
+</style>
+</head>
+<body>
+<header><b>squirm-hub</b> <span>console mock — static, no logic · spike only</span></header>
+<main>
+  <section>
+    <h2>Devices</h2>
+    <div class="dev"><b><span class="dot on"></span>desktop</b>
+      <small>mirror · 2 sessions · load 0.4 · v0.1.0-alpha.4</small></div>
+    <div class="dev"><b><span class="dot on"></span>thinkpad</b>
+      <small>delegated · 0 sessions · on battery</small></div>
+    <div class="dev"><b><span class="dot on"></span>nas</b>
+      <small>headless · allowlist 12 entries</small></div>
+    <div class="dev"><b><span class="dot off"></span>steam-deck</b>
+      <small>last seen 3h ago</small></div>
+  </section>
+  <section>
+    <h2>desktop · session 1 (blocks)</h2>
+    <div class="block"><div class="cmd">$ cargo test --workspace</div>
+      <pre>test editor::tests::insert_utf8 ... ok
+test history::tests::dedupe ... ok
+test result: ok. 84 passed; 0 failed</pre></div>
+    <div class="block"><div class="cmd">$ git status --short</div>
+      <pre>M  crates/squirm-terminal/src/lib.rs
+?? crates/squirm-terminal/src/editor.rs</pre></div>
+    <div class="block"><div class="cmd">/agent refactor the input editor ▍</div>
+      <pre>thinking… proposing 3 file edits, 1 needs elevation ↓</pre></div>
+  </section>
+  <section>
+    <h2>Approvals (1)</h2>
+    <div class="card">
+      <span class="risk">risk: medium</span>
+      <b>desktop · /agent</b>
+      <code>sudo apt-get install ripgrep</code>
+      <p><b>Why:</b> the search tool shells out to rg; it is not installed.</p>
+      <p class="exp">follow-ups: none · expires in 4:32 · deny on timeout</p>
+      <div class="btns"><button class="ok">Approve</button><button class="no">Deny</button></div>
+    </div>
+    <h2>Audit</h2>
+    <div class="dev"><small>04:12 nas · delegated allowlist hit · <code>apt-get update</code></small></div>
+    <div class="dev"><small>03:58 desktop · approval denied (timeout) · <code>reboot</code></small></div>
+    <div class="dev"><small>03:40 thinkpad · paired (key ed25519:7f3a…)</small></div>
+  </section>
+</main>
+</body>
+</html>

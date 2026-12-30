@@ -1,0 +1,24 @@
+# squirm-hub spike container recipe.
+# Build context = repo root:
+#   podman build -f experiments/fleet/hub/Containerfile -t squirm-hub:spike .
+FROM debian:trixie-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl cmake pkg-config build-essential \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain stable
+ENV PATH="/usr/local/cargo/bin:${PATH}"
+WORKDIR /src
+COPY experiments/fleet experiments/fleet
+# fleet-* pull only serde/thiserror today; squirm-net (PQ TLS) joins at graduation.
+RUN cd experiments/fleet && cargo build --release -p fleet-hub
+
+FROM debian:trixie-slim
+RUN useradd --system --create-home --uid 65500 squirmhub
+COPY --from=build /src/experiments/fleet/target/release/fleet-hub /usr/local/bin/squirm-hub
+COPY experiments/fleet/web /usr/share/squirm-hub/web
+VOLUME /var/lib/squirm-hub
+USER squirmhub
+# Loopback only by default. Remote = bind an overlay address (see compose.yaml).
+EXPOSE 8443
+ENTRYPOINT ["/usr/local/bin/squirm-hub"]
