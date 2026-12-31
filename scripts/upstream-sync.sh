@@ -26,6 +26,8 @@ REMOTE=$(git rev-parse origin/main)
 if [ "$LOCAL" != "$REMOTE" ]; then
     if git merge-base --is-ancestor HEAD origin/main; then
         git merge --ff-only -q origin/main && echo "fast-forwarded to $REMOTE"
+    elif git merge-base --is-ancestor origin/main HEAD; then
+        echo "local main AHEAD of origin/main by $(git rev-list --count origin/main..HEAD) commit(s) — nothing to pull; push pending"
     else
         echo "DIVERGED from origin/main — reconcile manually (no auto-merge)"
     fi
