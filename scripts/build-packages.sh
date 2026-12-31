@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=$(cargo pkgid -p squirm-tui | sed 's/.*#//')
+VERSION=$(cargo pkgid -p squirminal-tui | sed 's/.*#//')
 NUMVER="${VERSION%%-*}"                    # 0.1.0
 PRERELEASE="${VERSION#*-}"                 # alpha.2 (or VERSION unchanged)
 [ "$PRERELEASE" = "$VERSION" ] && PRERELEASE=""
@@ -23,8 +23,8 @@ if [ "$mode" = all ] || [ "$mode" = deb ]; then
   # DEB_BUILD_OPTIONS=noddebg=off downstream if you want debug symbols).
   export DEB_BUILD_OPTIONS="noddebg ${DEB_BUILD_OPTIONS:-}"
   dpkg-buildpackage -us -uc -b
-  rm -f ../squirm_*.deb  # never sweep stale debs from earlier runs
-  mv ../squirm_*.deb dist/ 2>/dev/null || true
+  rm -f ../squirminal_*.deb  # never sweep stale debs from earlier runs
+  mv ../squirminal_*.deb dist/ 2>/dev/null || true
 fi
 
 if [ "$mode" = all ] || [ "$mode" = rpm ]; then
@@ -34,15 +34,15 @@ if [ "$mode" = all ] || [ "$mode" = rpm ]; then
     echo "==> building .rpm (cargo-generate-rpm)"
     cargo build --release
     cargo generate-rpm -p apps/squirm \
-      -o "dist/squirm-$(cargo pkgid -p squirm | sed 's/.*#//' | tr '-' '~')-1.x86_64.rpm"
+      -o "dist/squirminal-$(cargo pkgid -p squirminal | sed 's/.*#//' | tr '-' '~')-1.x86_64.rpm"
   elif ! command -v rpmbuild >/dev/null 2>&1; then
     echo "==> neither cargo-generate-rpm nor rpmbuild available; skipping rpm" >&2
   else
     echo "==> building .rpm (rpmbuild, version ${NUMVER}, release 0.${PRERELEASE:-1})"
     SRCROOT=$(mktemp -d)
     REF="${CI_COMMIT_TAG:-$(git describe --tags --exact-match 2>/dev/null || echo HEAD)}"
-    git archive --prefix="squirm-${NUMVER}/" "$REF" | gzip > "${SRCROOT}/squirm-${NUMVER}.tar.gz"
-    rpmbuild -bb packaging/rpm/squirm.spec \
+    git archive --prefix="squirminal-${NUMVER}/" "$REF" | gzip > "${SRCROOT}/squirminal-${NUMVER}.tar.gz"
+    rpmbuild -bb packaging/rpm/squirminal.spec \
       --define "_sourcedir ${SRCROOT}" \
       --define "pkg_version ${NUMVER}" \
       --define "pkg_release 0.${PRERELEASE:-1}" \

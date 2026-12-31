@@ -1,4 +1,4 @@
-squirm (0.1.0~alpha.2-1) unstable; urgency=medium
+squirminal (0.1.0~alpha.2-1) unstable; urgency=medium
 
   * Alpha scaffold: policy engine, PQ transport, TUI skeleton, packaging.
 

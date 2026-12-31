@@ -1,4 +1,4 @@
-Source: squirm
+Source: squirminal
 Section: utils
 Priority: optional
 Maintainer: Squirminal Maintainers <squirminal-agent@users.noreply.github.com>
@@ -10,12 +10,12 @@ Build-Depends: debhelper-compat (= 13) | debhelper-compat (= 14), build-essentia
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
 
-Package: squirm
+Package: squirminal
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: local-AI terminal in the spirit of Warp
  Warp Squirminal is an open-source terminal that routes all AI features to a
  user-configured OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp,
  LM Studio, LiteLLM and similar routers). No account, no telemetry, no vendor
- cloud. Ships squirm (GUI entrypoint) and squirm-tui (full-page terminal UI
+ cloud. Ships squirminal (GUI entrypoint) and squirminal-tui (full-page terminal UI
  with shell, ! command, and / agent modes).

@@ -1,4 +1,4 @@
-name: squirm
+name: squirminal
 title: Warp Squirminal
 base: core24
 grade: devel
@@ -20,15 +20,15 @@ license: AGPL-3.0
 confinement: classic
 
 apps:
-  squirm:
-    command: usr/bin/squirm
+  squirminal:
+    command: usr/bin/squirminal
     desktop: usr/share/applications/io.github.lokmac.Squirminal.desktop
     common-id: io.github.lokmac.Squirminal
-  squirm-tui:
-    command: usr/bin/squirm-tui
+  squirminal-tui:
+    command: usr/bin/squirminal-tui
 
 parts:
-  squirm:
+  squirminal:
     plugin: nil
     source: .
     build-packages:
@@ -40,12 +40,12 @@ parts:
       - perl
       - git
     override-build: |
-      cargo build --release --locked -p squirm -p squirm-tui
-      install -Dm755 target/release/squirm "$CRAFT_PART_INSTALL/usr/bin/squirm"
-      install -Dm755 target/release/squirm-tui "$CRAFT_PART_INSTALL/usr/bin/squirm-tui"
+      cargo build --release --locked -p squirminal -p squirminal-tui
+      install -Dm755 target/release/squirminal "$CRAFT_PART_INSTALL/usr/bin/squirminal"
+      install -Dm755 target/release/squirminal-tui "$CRAFT_PART_INSTALL/usr/bin/squirminal-tui"
       install -Dm644 packaging/linux/io.github.lokmac.Squirminal.desktop \
         "$CRAFT_PART_INSTALL/usr/share/applications/io.github.lokmac.Squirminal.desktop"
       install -Dm644 packaging/linux/squirm.svg \
         "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/io.github.lokmac.Squirminal.svg"
-      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/squirm/LICENSE"
-      install -Dm644 NOTICE "$CRAFT_PART_INSTALL/usr/share/licenses/squirm/NOTICE"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/squirminal/LICENSE"
+      install -Dm644 NOTICE "$CRAFT_PART_INSTALL/usr/share/licenses/squirminal/NOTICE"

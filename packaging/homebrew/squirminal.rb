@@ -1,4 +1,4 @@
-class Squirm < Formula
+class Squirminal < Formula
   desc "Local-AI terminal in the spirit of Warp"
   homepage "https://github.com/lokmac/Warp-Squirminal"
   url "https://github.com/lokmac/Warp-Squirminal/archive/refs/tags/v0.1.0-alpha.4.tar.gz"
@@ -11,11 +11,11 @@ class Squirm < Formula
 
   def install
     system "cargo", "build", "--release", "--locked"
-    bin.install "target/release/squirm"
-    bin.install "target/release/squirm-tui"
+    bin.install "target/release/squirminal"
+    bin.install "target/release/squirminal-tui"
   end
 
   test do
-    assert_match "Warp Squirminal", shell_output("#{bin}/squirm 2>&1")
+    assert_match "Warp Squirminal", shell_output("#{bin}/squirminal 2>&1")
   end
 end

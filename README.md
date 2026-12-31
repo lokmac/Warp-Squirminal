@@ -17,9 +17,9 @@ alphas. See [docs/VERSIONING.md](docs/VERSIONING.md).
   modes), OpenAI-compatible AI client, agent loop skeleton, and a policy
   engine that makes every `sudo` request **show you the readable command and
   a justification before anything runs** ([docs/SUDO_UX.md](docs/SUDO_UX.md)).
-* `squirm-tui` — a full-page terminal UI twin of the planned GUI, same
+* `squirminal-tui` — a full-page terminal UI twin of the planned GUI, same
   shortcuts: plain input = shell, `!` = command mode, `/` = agent mode.
-* `squirm` — GUI entrypoint (wgpu block renderer lands in a later alpha).
+* `squirminal` — GUI entrypoint (wgpu block renderer lands in a later alpha).
 * Post-quantum-ready transport: TLS 1.3 with hybrid **X25519 + ML-KEM-768**
   key exchange, plaintext refused beyond loopback
   ([docs/SECURITY.md](docs/SECURITY.md)).
@@ -82,13 +82,13 @@ cargo build --release --locked
 ```
 
 First build takes a few minutes. Binaries land in `target/release/`:
-`squirm-tui` (the working full-page TUI) and `squirm` (GUI entrypoint —
+`squirminal-tui` (the working full-page TUI) and `squirminal` (GUI entrypoint —
 scaffold until the renderer lands).
 
 ### 4. Run
 
 ```sh
-./target/release/squirm-tui
+./target/release/squirminal-tui
 ```
 
 Plain input is the shell line, `!` switches to command mode, `/` to agent
@@ -98,7 +98,7 @@ mode; Ctrl-C exits.
 
 ```sh
 mkdir -p ~/.local/bin
-cp target/release/squirm target/release/squirm-tui ~/.local/bin/
+cp target/release/squirminal target/release/squirminal-tui ~/.local/bin/
 ```
 
 (`~/.local/bin` is on PATH by default in current Fedora/Nobara/Debian

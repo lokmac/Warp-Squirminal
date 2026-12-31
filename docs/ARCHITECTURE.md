@@ -17,8 +17,8 @@ crates/
   squirm-policy     approval engine: the transparent sudo UX (see SUDO_UX.md)
   squirm-net        TLS policy: TLS 1.3, PQ hybrid key exchange, local-only rules
 apps/
-  squirm-gui        GUI front-end (binary: `squirm`) — wgpu, Wayland + X11
-  squirm-tui        full-page TUI twin (binary: `squirm-tui`) — ratatui
+  squirminal        GUI front-end (apps/squirm; binary: `squirminal`) — wgpu, Wayland + X11
+  squirminal-tui    full-page TUI twin (binary: `squirminal-tui`) — ratatui
 ```
 
 Both fronts share everything that matters: the terminal core, the agent loop,

@@ -14,6 +14,25 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod editor;
+pub mod history;
+pub mod runner;
+
+pub use editor::InputEditor;
+pub use history::History;
+pub use runner::{run_captured, RunResult};
+
+/// Agent busy indicator — our take on Warp's "Warping..." spinner. Both the
+/// GUI and the TUI must show this exact wording (docs/UX.md: twins, not
+/// subsets).
+pub const SQUORPING_MESSAGE: &str = "Squorping...";
+
+/// Model-named variant, mirroring Warp's "Warping with {model}." so the
+/// indicator names the model doing the work.
+pub fn squorping_with(model: &str) -> String {
+    format!("Squorping with {model}...")
+}
+
 /// Input mode of the prompt, determined by the leading sigil.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum InputMode {

@@ -1,6 +1,6 @@
 [package]
-name = "squirm"
-description = "Warp Squirminal — local-AI terminal in the spirit of Warp (ships squirm + squirm-tui)"
+name = "squirminal"
+description = "Warp Squirminal — local-AI terminal in the spirit of Warp (ships squirminal + squirminal-tui)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,7 +8,7 @@ repository.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "squirm"
+name = "squirminal"
 path = "src/main.rs"
 
 [dependencies]
@@ -26,10 +26,10 @@ release = "1"
 license = "AGPL-3.0-only"
 url = "https://github.com/lokmac/Warp-Squirminal"
 assets = [
-    { source = "target/release/squirm", dest = "/usr/bin/squirm", mode = "755" },
-    { source = "target/release/squirm-tui", dest = "/usr/bin/squirm-tui", mode = "755" },
-    { source = "LICENSE", dest = "/usr/share/doc/squirm/LICENSE", mode = "644", doc = true },
-    { source = "LICENSE-MIT", dest = "/usr/share/doc/squirm/LICENSE-MIT", mode = "644", doc = true },
-    { source = "NOTICE", dest = "/usr/share/doc/squirm/NOTICE", mode = "644", doc = true },
-    { source = "README.md", dest = "/usr/share/doc/squirm/README.md", mode = "644", doc = true },
+    { source = "target/release/squirminal", dest = "/usr/bin/squirminal", mode = "755" },
+    { source = "target/release/squirminal-tui", dest = "/usr/bin/squirminal-tui", mode = "755" },
+    { source = "LICENSE", dest = "/usr/share/doc/squirminal/LICENSE", mode = "644", doc = true },
+    { source = "LICENSE-MIT", dest = "/usr/share/doc/squirminal/LICENSE-MIT", mode = "644", doc = true },
+    { source = "NOTICE", dest = "/usr/share/doc/squirminal/NOTICE", mode = "644", doc = true },
+    { source = "README.md", dest = "/usr/share/doc/squirminal/README.md", mode = "644", doc = true },
 ]

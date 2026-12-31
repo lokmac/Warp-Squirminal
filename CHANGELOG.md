@@ -2,6 +2,20 @@
 
 All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
+## Unreleased (v0.2 line)
+
+* TUI core (docs/UX.md): real input editor (readline keys, word motions),
+  persistent history with ↑/↓ and Ctrl+R fuzzy search, command blocks with
+  captured execution (merged stdout+stderr, 512 KiB cap), agent chat against
+  the configured endpoint, command palette (Ctrl+P), help overlay, status
+  bar with endpoint probe.
+* Shared "Squorping..." busy indicator while the agent generates
+  (`squirm_terminal::squorping_with`).
+* Binaries/packages renamed: `squirm` → `squirminal`, `squirm-tui` →
+  `squirminal-tui` (deb, rpm, snap, brew, flatpak and the desktop entry
+  follow). Library crates and the config namespace
+  (`~/.config/squirm/squirm.toml`) are unchanged.
+
 ## v0.1.0-alpha.4 — 2026-12-29
 
 Independent-scan remediation (triage table in docs/SECURITY-REVIEW-2026-12-29.md).

@@ -6,7 +6,7 @@
     "sdk-extensions": [
         "org.freedesktop.Sdk.Extension.rust-stable"
     ],
-    "command": "squirm",
+    "command": "squirminal",
     // STATUS: prepared, not published. See docs/PACKAGING.md for the
     // sandbox posture rationale (terminal needs host FS by nature) and the
     // flatpak-cargo-generator step required before any Flathub submission.
@@ -38,20 +38,20 @@
             ]
         },
         {
-            "name": "squirm",
+            "name": "squirminal",
             "buildsystem": "simple",
             "build-options": {
                 "env": {
-                    "CARGO_HOME": "/run/build/squirm/cargo"
+                    "CARGO_HOME": "/run/build/squirminal/cargo"
                 }
             },
             "build-commands": [
-                "cargo build --release --locked -p squirm",
-                "install -Dm755 target/release/squirm /app/bin/squirm",
+                "cargo build --release --locked -p squirminal",
+                "install -Dm755 target/release/squirminal /app/bin/squirminal",
                 "install -Dm644 packaging/linux/io.github.lokmac.Squirminal.desktop /app/share/applications/io.github.lokmac.Squirminal.desktop",
                 "install -Dm644 packaging/linux/squirm.svg /app/share/icons/hicolor/scalable/apps/io.github.lokmac.Squirminal.svg",
-                "install -Dm644 LICENSE /app/share/licenses/squirm/LICENSE",
-                "install -Dm644 NOTICE /app/share/licenses/squirm/NOTICE"
+                "install -Dm644 LICENSE /app/share/licenses/squirminal/LICENSE",
+                "install -Dm644 NOTICE /app/share/licenses/squirminal/NOTICE"
             ],
             "sources": [
                 {

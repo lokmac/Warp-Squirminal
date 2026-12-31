@@ -1,4 +1,4 @@
-//! squirm — Warp Squirminal GUI front-end.
+//! squirminal — Warp Squirminal GUI front-end.
 //!
 //! The wgpu-rendered block UI (Wayland and X11, KDE and GNOME) is the main
 //! build target of the coming alphas. This entrypoint already honours the

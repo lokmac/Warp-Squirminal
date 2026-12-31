@@ -11,7 +11,7 @@ coverage/
 .vscode/
 .reference/
 # debhelper build state (never commit package dirs or stamps)
-debian/squirm/
+debian/squirminal/
 debian/.debhelper/
 debian/files
 debian/*.substvars

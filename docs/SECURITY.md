@@ -44,4 +44,4 @@
 ## Reporting
 
 Open a GitHub issue for non-sensitive bugs; use a private advisory for
-vulnerabilities. Include `squirm --version` (alpha tags only at this stage).
+vulnerabilities. Include `squirminal --version` (alpha tags only at this stage).

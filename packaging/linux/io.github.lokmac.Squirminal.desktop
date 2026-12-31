@@ -2,10 +2,10 @@
 Name=Warp Squirminal
 GenericName=Terminal
 Comment=Local-AI terminal in the spirit of Warp
-Exec=squirm
+Exec=squirminal
 Terminal=false
 Type=Application
 Categories=System;TerminalEmulator;
 Keywords=terminal;shell;ai;agent;local;
 Icon=io.github.lokmac.Squirminal
-StartupWMClass=squirm
+StartupWMClass=squirminal

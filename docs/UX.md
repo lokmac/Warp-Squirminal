@@ -119,6 +119,11 @@ history entries stays under one frame.
 | SSH host manager | ✓ | ✓ | post-1.0 (docs/ROADMAP) |
 | PQ-hybrid TLS, no telemetry | ✗ | ✗ | **ours, shipped** |
 
+While the agent generates, both twins show the shared **Squorping**
+indicator (`squirm_terminal::SQUORPING_MESSAGE` / `squorping_with(model)`)
+— our rename of Warp's "Warping…" spinner, model-named when known. One
+constant in `squirm-terminal`; neither twin may hardcode its own wording.
+
 ## Review gate
 
 Before any release tag: run the dogfood checklist (fresh machine →

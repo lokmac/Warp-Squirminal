@@ -10,7 +10,7 @@ Target platforms, from the latest current stable release onward:
 | macOS | latest stable major onward | Apple Silicon + Intel; Homebrew formula |
 
 Display stacks: **Wayland and X11 both first class**; KDE Plasma and GNOME
-explicitly tested in CI-adjacent manual matrices. The TUI (`squirm-tui`)
+explicitly tested in CI-adjacent manual matrices. The TUI (`squirminal-tui`)
 runs anywhere a PTY exists, including over SSH, and is the documented
 fallback when a compositor misbehaves.
 

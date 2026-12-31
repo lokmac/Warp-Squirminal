@@ -12,10 +12,10 @@ parameterised at build time:
 | Artifact | Source | Version handling |
 |---|---|---|
 | `.deb` | `debian/` (debhelper) | `debian/changelog` — bump alongside Cargo (use `~alpha.N`, dpkg forbids a second `-`) |
-| `.rpm` | `packaging/rpm/squirm.spec` | passed via `--define pkg_version/pkg_release` from `scripts/build-packages.sh` |
+| `.rpm` | `packaging/rpm/squirminal.spec` | passed via `--define pkg_version/pkg_release` from `scripts/build-packages.sh` |
 | Flatpak | `packaging/flathub/io.github.lokmac.Squirminal.json` | git tag pinned in the manifest |
 | Snap | `packaging/snap/snapcraft.yaml` | `version:` field — bump alongside Cargo |
-| Homebrew | `packaging/homebrew/squirm.rb` | tag URL + `sha256` (compute: `curl -sL <tarball-url> \| sha256sum`) |
+| Homebrew | `packaging/homebrew/squirminal.rb` | tag URL + `sha256` (compute: `curl -sL <tarball-url> \| sha256sum`) |
 
 ## Building locally
 
@@ -42,7 +42,7 @@ pre-releases only when present; releases never block on packaging.
 filesystem or spawn host shells is decoration. Both packages therefore ship
 with deliberately broad access (`filesystem=host` / classic confinement),
 the same posture as other packaged terminals — stated here so nobody has to
-discover it via a permission prompt. The TUI (`squirm-tui`) is deliberately
+discover it via a permission prompt. The TUI (`squirminal-tui`) is deliberately
 not sandboxed at all: it belongs in your real terminal, installed natively.
 
 ## Notes
@@ -50,16 +50,16 @@ not sandboxed at all: it belongs in your real terminal, installed natively.
 * The build fetches crates from crates.io. For official distro archives
   (Debian main, Fedora repos) vendor them first (`cargo vendor`) — not
   needed for our own releases.
-* `squirm` (GUI entrypoint) is currently a scaffold; both it and
-  `squirm-tui` ship in one package so the TUI works from a single install.
+* `squirminal` (GUI entrypoint) is currently a scaffold; both it and
+  `squirminal-tui` ship in one package so the TUI works from a single install.
 
 ## Homebrew tap (when ready)
 
-1. Create a public repo `homebrew-squirm` (e.g. under `lokmac/`).
-2. Put the formula at `Formula/squirm.rb` (copy
-   `packaging/homebrew/squirm.rb`, set the tag URL + sha256).
+1. Create a public repo `homebrew-squirminal` (e.g. under `lokmac/`).
+2. Put the formula at `Formula/squirminal.rb` (copy
+   `packaging/homebrew/squirminal.rb`, set the tag URL + sha256).
 3. Users then run:
    ```sh
-   brew tap <user>/squirm https://github.com/<user>/homebrew-squirm
-   brew install squirm
+   brew tap <user>/squirminal https://github.com/<user>/homebrew-squirminal
+   brew install squirminal
    ```

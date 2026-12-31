@@ -13,9 +13,9 @@ override_dh_auto_test:
 	# The workspace test suite runs in CI; keep the package build lean.
 
 override_dh_auto_install:
-	install -Dm755 target/release/squirm $(CURDIR)/debian/squirm/usr/bin/squirm
-	install -Dm755 target/release/squirm-tui $(CURDIR)/debian/squirm/usr/bin/squirm-tui
+	install -Dm755 target/release/squirminal $(CURDIR)/debian/squirminal/usr/bin/squirminal
+	install -Dm755 target/release/squirminal-tui $(CURDIR)/debian/squirminal/usr/bin/squirminal-tui
 
 override_dh_auto_clean:
 	cargo clean || true
-	rm -rf debian/squirm
+	rm -rf debian/squirminal
