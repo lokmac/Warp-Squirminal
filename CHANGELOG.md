@@ -4,6 +4,16 @@ All notable changes. Versions follow docs/VERSIONING.md (pre-release alphas).
 
 ## Unreleased (v0.2 line)
 
+* **Dashboard** (`D`): watch page with a grid of agent sessions (state,
+  tokens ↑/↓, context %, last command), live token totals per model, and
+  an "actions required" feed. Sessions needing attention flash slowly;
+  arrows select, Enter opens, `a`/`x` approve/deny, `n` new session.
+  `sudo`/`doas` lines now queue as elevation cards instead of running —
+  nothing elevated executes without an answer (docs/UX.md → Dashboard).
+* New crate `squirm-dashboard` (UI-agnostic ledger + queue); agent turns
+  now carry endpoint-reported token usage (`squirm-ai::Usage`), with an
+  honest `~`-marked chars/4 fallback; per-session conversation history;
+  `[provider] context_window` config for the ctx gauge.
 * TUI core (docs/UX.md): real input editor (readline keys, word motions),
   persistent history with ↑/↓ and Ctrl+R fuzzy search, command blocks with
   captured execution (merged stdout+stderr, 512 KiB cap), agent chat against

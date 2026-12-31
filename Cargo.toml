@@ -7,6 +7,7 @@ members = [
     "crates/squirm-agent",
     "crates/squirm-policy",
     "crates/squirm-net",
+    "crates/squirm-dashboard",
     "apps/squirm",
     "apps/squirm-tui",
 ]
@@ -22,8 +23,10 @@ publish = false
 squirm-config = { path = "crates/squirm-config" }
 squirm-terminal = { path = "crates/squirm-terminal" }
 squirm-ai = { path = "crates/squirm-ai" }
+squirm-agent = { path = "crates/squirm-agent" }
 squirm-policy = { path = "crates/squirm-policy" }
 squirm-net = { path = "crates/squirm-net" }
+squirm-dashboard = { path = "crates/squirm-dashboard" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

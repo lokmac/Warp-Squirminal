@@ -14,6 +14,9 @@ path = "src/main.rs"
 [dependencies]
 squirm-terminal.workspace = true
 squirm-ai.workspace = true
+squirm-agent.workspace = true
+squirm-policy.workspace = true
+squirm-dashboard.workspace = true
 squirm-config.workspace = true
 ratatui.workspace = true
 crossterm.workspace = true

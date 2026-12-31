@@ -159,6 +159,72 @@ fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
 
+/// Honest-first-guess risk classification for an argv about to run under
+/// an elevator. Deliberately conservative: unknown ⇒ Medium, and anything
+/// with a plausible irreversible effect ⇒ High. Used by the Dashboard's
+/// elevation cards (docs/SUDO_UX.md).
+pub fn classify_risk(program: &str, args: &[String]) -> Risk {
+    let flat: Vec<&str> = args.iter().map(String::as_str).collect();
+    let has = |flag: &str| flat.contains(&flag);
+    let high_programs = [
+        "mkfs",
+        "dd",
+        "shutdown",
+        "reboot",
+        "halt",
+        "poweroff",
+        "iptables",
+        "ip6tables",
+        "nft",
+        "firewall-cmd",
+        "killall",
+        "pkill",
+    ];
+    if high_programs.contains(&program) {
+        return Risk::High;
+    }
+    if program == "rm"
+        && (flat.iter().any(|a| {
+            // combined short flags: -rf, -fr, -rvf …
+            a.starts_with('-') && !a.starts_with("--") && a.contains(['r', 'R']) && a.contains('f')
+        }) || ((has("-r") || has("-R")) && has("-f")))
+    {
+        return Risk::High;
+    }
+    if program == "chmod" && (has("-R") || has("--recursive")) {
+        return Risk::High;
+    }
+    if program == "systemctl"
+        && flat
+            .first()
+            .is_some_and(|sub| matches!(*sub, "stop" | "disable" | "mask" | "kill"))
+    {
+        return Risk::High;
+    }
+    let low_programs = [
+        "journalctl",
+        "df",
+        "du",
+        "ls",
+        "ps",
+        "free",
+        "uptime",
+        "dmesg",
+        "hostnamectl",
+    ];
+    if low_programs.contains(&program) {
+        return Risk::Low;
+    }
+    if program == "systemctl"
+        && flat.first().is_some_and(|sub| {
+            sub.starts_with("status") || sub.starts_with("is-") || sub.starts_with("list-")
+        })
+    {
+        return Risk::Low;
+    }
+    Risk::Medium
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -238,6 +304,29 @@ mod tests {
             card.lines().filter(|l| l.starts_with("why     :")).count(),
             1,
             "justification must not forge extra lines"
+        );
+    }
+
+    #[test]
+    fn risk_classification_is_conservative() {
+        let s = |args: &[&str]| args.iter().map(|a| a.to_string()).collect::<Vec<_>>();
+        assert_eq!(classify_risk("reboot", &s(&[])), Risk::High);
+        assert_eq!(classify_risk("rm", &s(&["-rf", "/tmp/x"])), Risk::High);
+        assert_eq!(classify_risk("rm", &s(&["-r", "-f", "/tmp/x"])), Risk::High);
+        assert_eq!(classify_risk("rm", &s(&["-r", "/tmp/x"])), Risk::Medium);
+        assert_eq!(
+            classify_risk("systemctl", &s(&["stop", "firewalld"])),
+            Risk::High
+        );
+        assert_eq!(
+            classify_risk("apt-get", &s(&["install", "ripgrep"])),
+            Risk::Medium
+        );
+        assert_eq!(classify_risk("some-unknown-tool", &s(&[])), Risk::Medium);
+        assert_eq!(classify_risk("journalctl", &s(&["-u", "ssh"])), Risk::Low);
+        assert_eq!(
+            classify_risk("systemctl", &s(&["status", "ssh"])),
+            Risk::Low
         );
     }
 }

@@ -16,6 +16,7 @@ crates/
   squirm-agent      agent loop: conversation, tool calls, policy-gated execution
   squirm-policy     approval engine: the transparent sudo UX (see SUDO_UX.md)
   squirm-net        TLS policy: TLS 1.3, PQ hybrid key exchange, local-only rules
+  squirm-dashboard  Dashboard state: sessions, per-model token ledger, action queue
 apps/
   squirminal        GUI front-end (apps/squirm; binary: `squirminal`) — wgpu, Wayland + X11
   squirminal-tui    full-page TUI twin (binary: `squirminal-tui`) — ratatui

@@ -1975,6 +1975,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "squirm-dashboard"
+version = "0.1.0-alpha.4"
+dependencies = [
+ "squirm-policy",
+]
+
+[[package]]
 name = "squirm-net"
 version = "0.1.0-alpha.4"
 dependencies = [
@@ -2015,8 +2022,11 @@ dependencies = [
  "crossterm",
  "dirs",
  "ratatui",
+ "squirm-agent",
  "squirm-ai",
  "squirm-config",
+ "squirm-dashboard",
+ "squirm-policy",
  "squirm-terminal",
  "tokio",
 ]

@@ -41,17 +41,28 @@ pub const SYSTEM_PROMPT: &str = concat!(
     "Be concise. A little dry humour is fine; competence first.",
 );
 
+/// One completed agent turn: the reply plus token usage when the endpoint
+/// reported it (the Dashboard counts these per model in real time).
+#[derive(Debug, Clone)]
+pub struct Turn {
+    pub reply: String,
+    pub usage: Option<squirm_ai::Usage>,
+}
+
 /// One turn of the agent loop: user line in, assistant reply out.
 pub async fn run_turn(
     client: &Client,
     history: &mut Vec<ChatMessage>,
     user_line: &str,
-) -> Result<String, AgentError> {
+) -> Result<Turn, AgentError> {
     if history.is_empty() {
         history.push(ChatMessage::system(SYSTEM_PROMPT));
     }
     history.push(ChatMessage::user(user_line));
-    let reply = client.chat(history).await?;
-    history.push(ChatMessage::assistant(reply.clone()));
-    Ok(reply)
+    let resp = client.chat_with_usage(history).await?;
+    history.push(ChatMessage::assistant(resp.content.clone()));
+    Ok(Turn {
+        reply: resp.content,
+        usage: resp.usage,
+    })
 }

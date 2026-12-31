@@ -83,6 +83,8 @@ every setting from the keyboard. Target: productive in 10 minutes.
 | Ctrl+Shift+C / Ctrl+Shift+V | copy/paste (Ctrl+C = SIGINT, sacred) |
 | Esc | cancel current thing (generation, search, card focus) — never quit |
 | Ctrl+T / Ctrl+W | new tab / close tab |
+| Ctrl+N | new agent session |
+| `D` at empty prompt | Dashboard (watch page) |
 | Ctrl+Shift+Enter | run selected elevation card action after review |
 | `?` | help overlay |
 
@@ -102,6 +104,34 @@ support for selection and block click; copy-mode with scrollback that
 survives the app's own redraws; 60fps budget: fuzzy search over 10k
 history entries stays under one frame.
 
+## Dashboard (the watch page)
+
+One page you can leave up: everything is glanceable, nothing demands
+attention until it does. The data model lives in `squirm-dashboard` so
+both twins render the same truth.
+
+* **Session grid** — one card per agent session: state (`idle` /
+  `generating…` / `⚑ N need you`), tokens ↑/↓, context-window fill %,
+  last command. `●` marks the session the terminal view is showing.
+* **Token ledger by model** — live totals per model along the top.
+  Endpoint-reported usage is authoritative; when an endpoint omits
+  `usage`, counts fall back to a chars/4 estimate and **always** render
+  with a `~` prefix. An estimate is never shown as fact.
+* **Actions required** — the single funnel for "the human must answer":
+  elevation requests and other policy-gated decisions queue here
+  oldest-first with risk colouring. `a` approves, `x` denies; answered
+  items move to a short resolved history. A session with pending items
+  **flashes slowly** (~1 s period) until answered.
+* **Elevation contract** — a `sudo`/`doas` line never executes directly;
+  it becomes an `ElevationRequest` card in the feed (docs/SUDO_UX.md:
+  nothing elevated runs without a human answer). Approving runs the
+  original line through the captured runner.
+* **TUI keys** — `D` opens (empty prompt); ←→↑↓ select, Enter opens the
+  selected session, `n` new session, `a`/`x` approve/deny the head of
+  the feed, `d`/Esc back to the terminal.
+* **GUI** — same views arrive with the renderer (v0.3); the parity rule
+  holds: twin, not subset.
+
 ## Parity matrix (living — update each release)
 
 | Capability | Warp | Zap | squirm target |
@@ -114,6 +144,7 @@ history entries stays under one frame.
 | Command palette | ✓ | ✓ | v0.2 skeleton, v0.3 full |
 | Streaming agent + MD | ✓ | ✓ | v0.3 |
 | Elevation cards | ✗ | ✗ | **ours, v0.2** |
+| Dashboard: sessions · tokens/model · approvals | ✗ | ✗ | **ours, v0.2 (TUI), v0.3 (GUI)** |
 | Notification center | ✓ | ✓ | v0.4 |
 | Themes / remapping | ✓ | ✓ | v0.4 |
 | SSH host manager | ✓ | ✓ | post-1.0 (docs/ROADMAP) |

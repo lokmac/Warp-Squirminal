@@ -61,6 +61,24 @@ pub struct ChatRequest {
     pub stream: bool,
 }
 
+/// Token usage as reported by the endpoint's `usage` block. Optional:
+/// some OpenAI-compatible servers omit it; the dashboard then falls back
+/// to a chars/4 estimate (squirm-dashboard::estimate_tokens).
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+pub struct Usage {
+    #[serde(default)]
+    pub prompt_tokens: u64,
+    #[serde(default)]
+    pub completion_tokens: u64,
+}
+
+/// A completion result: reply text plus usage when the endpoint reported it.
+#[derive(Debug, Clone)]
+pub struct ChatResponse {
+    pub content: String,
+    pub usage: Option<Usage>,
+}
+
 /// One streamed delta chunk (SSE `data:` payload).
 #[derive(Debug, Clone, Deserialize)]
 pub struct ChatChunk {
@@ -209,6 +227,12 @@ impl Client {
     /// reply. Streaming (SSE) replaces this in a later alpha; the signature
     /// is deliberately history-in/out so callers don't change.
     pub async fn chat(&self, messages: &[ChatMessage]) -> Result<String, AiError> {
+        Ok(self.chat_with_usage(messages).await?.content)
+    }
+
+    /// Same as [`Self::chat`] but keeps the endpoint's `usage` block so the
+    /// dashboard can count tokens per model in real time.
+    pub async fn chat_with_usage(&self, messages: &[ChatMessage]) -> Result<ChatResponse, AiError> {
         let body = ChatRequest {
             model: self.model.clone(),
             messages: messages.to_vec(),
@@ -236,10 +260,15 @@ impl Client {
             });
         }
         let v = Self::read_json(resp).await?;
-        v.pointer("/choices/0/message/content")
+        let content = v
+            .pointer("/choices/0/message/content")
             .and_then(|c| c.as_str())
             .map(String::from)
-            .ok_or_else(|| AiError::Malformed("no choices[0].message.content".into()))
+            .ok_or_else(|| AiError::Malformed("no choices[0].message.content".into()))?;
+        let usage = v
+            .get("usage")
+            .and_then(|u| serde_json::from_value::<Usage>(u.clone()).ok());
+        Ok(ChatResponse { content, usage })
     }
 
     /// GET /models — used as both a capability probe and a health check.
@@ -288,6 +317,7 @@ mod tests {
             base_url: base_url.into(),
             model: "m".into(),
             api_key: None,
+            context_window: None,
         }
     }
 

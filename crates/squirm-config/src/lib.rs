@@ -25,6 +25,11 @@ pub struct ProviderConfig {
     /// Optional API key. If unset, `SQUIRM_API_KEY` is used. Never logged.
     #[serde(default)]
     pub api_key: Option<String>,
+    /// Assumed context window in tokens, used only for the Dashboard's
+    /// context-% gauge. Endpoints don't reliably report it, so this is
+    /// display metadata; unset falls back to 32768.
+    #[serde(default)]
+    pub context_window: Option<u32>,
 }
 
 /// Hand-written Debug so the API key can never leak through logging or
@@ -45,6 +50,7 @@ impl Default for ProviderConfig {
             base_url: String::new(),
             model: default_model(),
             api_key: None,
+            context_window: None,
         }
     }
 }
